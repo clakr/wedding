@@ -12,9 +12,13 @@
   "packageManager": "pnpm@10.34.7",
   "dependencies": {
     "@astrojs/react": "^7.1.9",
+    "@tailwindcss/vite": "^4.3.5",
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/react": "0.1.0-beta.23",
     "astro": "^7.4.14",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
