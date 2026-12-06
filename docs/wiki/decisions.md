@@ -18,6 +18,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 
 - **Spec published:** https://github.com/clakr/wedding/issues/1, labelled `ready-for-agent`.
 - **Test seam:** one seam, the shared domain module, tested against a local D1 with the current time passed in. The link redirect and Access are checked by hand. The assistant proposed this, and the user re-ran `/to-spec` without objecting.
+- **Tickets:** #2–#10, sub-issues of #1 with native blocking, labelled `ready-for-agent`. The admin ticket was split in two at the user's request (Access first, then creating Invitations). #6 (opening a Personal link) waits for the home page theme in #3 (assistant's choice).
 - **Open, listed in the spec's Further Notes:** the contact method for "use your Personal link" and "Not you?"; whether duplicate and rejected suggestions count toward a Guest's 3; what removing a Guest does to their history; data retention after the wedding.
 
 ### 2026-12-06 (phase 1 grilling, round 3)
