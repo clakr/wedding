@@ -14,6 +14,10 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-06 (splitting #3)
+
+- **#3 split in two** at the user's request and closed as not planned: #11 (Moss & Merlot theme and home page layout) and #12 (ceremony countdown, which also brings in the shared domain package and Vitest). #12 waits for #11 because both edit the home page, and #6 now waits for both instead of #3 (assistant's judgment calls). Supersedes the #3 blocker noted under "phase 1 spec" below.
+
 ### 2026-12-06 (ticket #2, Alchemy move)
 
 - **State store:** upgrade the account's existing `alchemy-state-store` from v8 to v9 rather than run a separate store for the wedding (user's choice).
