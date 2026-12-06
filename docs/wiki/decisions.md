@@ -14,6 +14,12 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-06 (phase 1 spec)
+
+- **Spec published:** https://github.com/clakr/wedding/issues/1, labelled `ready-for-agent`.
+- **Test seam:** one seam, the shared domain module, tested against a local D1 with the current time passed in. The link redirect and Access are checked by hand. The assistant proposed this, and the user re-ran `/to-spec` without objecting.
+- **Open, listed in the spec's Further Notes:** the contact method for "use your Personal link" and "Not you?"; whether duplicate and rejected suggestions count toward a Guest's 3; what removing a Guest does to their history; data retention after the wedding.
+
 ### 2026-12-06 (phase 1 grilling, round 3)
 
 - **Monorepo layout:** pnpm workspaces, no Turborepo or Nx. `apps/website` (public site, links, RSVP, Hashtag), `apps/admin` (a separate Worker behind Access), `packages/db` (shared schema and queries). `apps/` is read as a folder at the repo root (assistant's reading of "~/apps").
