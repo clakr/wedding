@@ -14,6 +14,16 @@ Source: subagent session `ses_db503b5a6ffeH7mMDcnjsdsoOn`, 2026-12-06. The user 
 - **Migration cost:** the live `wedding` Worker and its custom domain were made by wrangler, so they'd need adopting (`--adopt`) or recreating. The default stage name contains the OS username, so production should use `--stage prod`.
 - **Open issues:** #1293 and #1294 (Astro builds). Not verified: path-scoped Access, default OAuth scopes, pinning the Worker name, behaviour on Astro 7.4.14.
 
+## Verified while doing ticket #2 (2026-12-06)
+
+The "not verified" items above, checked against `2.0.0-beta.88`:
+
+- **Pinning the Worker name:** works. `name` on the Worker or Website props sets the physical name; without it Alchemy derives one from stack, stage and logical ID. We pin `wedding-website` for `prod` only.
+- **Astro 7.4.14:** builds and deploys with `Cloudflare.Website.Astro`, both under `alchemy dev` and to production. The only noise is a harmless Vite `INEFFECTIVE_DYNAMIC_IMPORT` warning. `adapter` must not be set in `astro.config.*`. A session KV is provisioned unless `sessionKVBindingName: false`.
+- **Default OAuth scopes:** the prompt defaults to **All Scopes**. "Basic" covers the Developer Platform plus zone read but **not** Zero Trust; "Custom" pre-selects the profile's current scopes. Phase 1 uses Basic plus the Access scopes (see [deployment](deployment.md)).
+- **Remote state store:** `Cloudflare.state()` uses one `alchemy-state-store` Worker per account, on workers.dev. An outdated store blocks plans until `alchemy state bootstrap --backend cloudflare` upgrades it.
+- Path-scoped Access is no longer relevant: admin gets its own hostname (see [decisions](decisions.md)).
+
 ## Subagent recommendation
 
 Good fit if the user accepts a frequently-updated beta. Otherwise keep wrangler for the Worker, D1 and R2, and create Turnstile and Access once in the dashboard.

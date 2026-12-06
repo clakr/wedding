@@ -14,6 +14,13 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-06 (ticket #2, Alchemy move)
+
+- **State store:** upgrade the account's existing `alchemy-state-store` from v8 to v9 rather than run a separate store for the wedding (user's choice).
+- **OAuth scopes:** Alchemy "Basic" plus Access scopes, not "All Scopes" (user's choice, assistant's recommendation).
+- **Worker name:** `wedding-website` in `prod`, leaving `wedding-admin` free for #4 (assistant's judgment call). Custom domain and pinned name only on `prod`.
+- **Type checking:** root `pnpm typecheck` runs `tsc` on `alchemy.run.ts` and `astro check` in the website. The website pins TypeScript `^6` because Astro calls its TypeScript 7 type-checking support experimental; the root uses TypeScript 7 (assistant's judgment call).
+
 ### 2026-12-06 (phase 1 spec)
 
 - **Spec published:** https://github.com/clakr/wedding/issues/1, labelled `ready-for-agent`.
