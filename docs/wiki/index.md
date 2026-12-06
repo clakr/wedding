@@ -14,7 +14,7 @@ A dated record of planning decisions and research. Each page covers one topic. C
 
 ## Infrastructure
 
-- [Deployment](deployment.md): the site runs on Cloudflare Workers at wedding.ckt.fyi; covers the first deployment and setup (2026-12-06).
+- [Deployment](deployment.md): the site runs on Cloudflare Workers at wedding.ckt.fyi; covers the first deployment and setup, the Alchemy move, and the admin app behind Access (2026-12-06).
 
 - [Alchemy research](research-alchemy.md): whether alchemy.run can replace wrangler for the Worker, D1, Turnstile and Access (2026-12-06).
 

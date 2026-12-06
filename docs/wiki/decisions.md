@@ -14,6 +14,17 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-06 (ticket #4, admin behind Access)
+
+- **Framework:** TanStack Start, rendered on the client, deployed with `Cloudflare.Website.Vite` (user's choice; supersedes the spec's "Single Astro app" for admin).
+  - Start's SPA mode can't be used. It prerenders a shell at build time by loading `dist/server/server.js` in Node, but Alchemy's Cloudflare Vite plugin emits `dist/server/index.js`, so the prerender fails. The assistant reproduced this on 2026-12-06 with Alchemy's plugin and builder.
+  - Instead, the root route sets `ssr: false`, Start's selective SSR. The Worker renders only the empty `<html>` shell; loaders and components run in the browser, and data comes from server functions (assistant's judgment call).
+- **The Worker verifies the `Cf-Access-Jwt-Assertion` header itself** (signature against the team's certs, issuer, and the app's AUD), using `jose`. Cloudflare's `ctx.access` can't be used: per the Workers Access docs (checked 2026-12-06), Workers with static assets run behind a router that doesn't pass `ctx.access` on.
+- **Every request goes through the check:** a custom entry (`apps/admin/src/worker.ts`) wraps Start's server entry, and in `prod` `runWorkerFirst: true` sends static assets through it too. Under `alchemy dev` that flag is off, because it would send Vite's dev modules to the Worker, which returns 404 for them. Server functions read the verified email from the `x-wedding-admin-email` request header, which the Worker always overwrites (assistant's judgment calls).
+- **Access setup:** a hostname-based self-hosted application on `admin.wedding.ckt.fyi`, rather than Cloudflare's Worker-level Access. It has one inline allow policy named "Couple" listing `ADMIN_EMAILS`, and the account's one-time-PIN IdP as the only login method, with auto-redirect (so there's no IdP picker). Sessions last 24 hours. All are assistant's judgment calls; only the hostname and the one-time code come from the spec.
+- **Deploy-time config:** `ADMIN_EMAILS` (comma-separated) and `ACCESS_TEAM_DOMAIN` come from the gitignored `.env` that Alchemy loads. The user adds the emails themselves; the assistant filled in the team domain from the account. Both are only read on stage `prod`.
+- **Local stub:** under `alchemy dev` every request is signed in as `dev@localhost`, gated by Vite's `import.meta.env.DEV`, which is false and compiled away in the production build (assistant's judgment call).
+
 ### 2026-12-06 (splitting #3)
 
 - **#3 split in two** at the user's request and closed as not planned: #11 (Moss & Merlot theme and home page layout) and #12 (ceremony countdown, which also brings in the shared domain package and Vitest). #12 waits for #11 because both edit the home page, and #6 now waits for both instead of #3 (assistant's judgment calls). Supersedes the #3 blocker noted under "phase 1 spec" below.
