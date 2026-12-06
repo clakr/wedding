@@ -27,15 +27,17 @@ Source: deploy subagent report, session `ses_db524f4efffe5iKLEj8wINQ26e`, 2026-1
 Source: the assistant's own work on [#2](https://github.com/clakr/wedding/issues/2).
 
 - **Layout:** pnpm workspace (`pnpm-workspace.yaml`: `apps/*`, `packages/*`). The site is `apps/website` (`@wedding/website`). One Alchemy Stack, `wedding`, in `alchemy.run.ts` at the repo root.
-- **Versions:** `alchemy`, `@alchemy.run/cloudflare` and `@alchemy.run/frontend-frameworks` pinned to exactly `2.0.0-beta.88`; `effect` and `@effect/platform-node` `~4.2.0`. pnpm warns that some `@distilled.cloud/*` packages want `effect ~4.1.7`; it works anyway.
+- **Versions:** `alchemy`, `@alchemy.run/cloudflare` and `@alchemy.run/frontend-frameworks` pinned to exactly `2.0.0-beta.88`; `effect` and `@effect/platform-node` pinned to exactly `4.2.0` too, since Alchemy is built on them. pnpm warns that some `@distilled.cloud/*` packages want `effect ~4.1.7`; it works anyway.
 - **Production:** stage `prod`. The Worker is `wedding-website` (version `009c4091…`, created 14:03 UTC) on the custom domain wedding.ckt.fyi, `workers.dev` off (its URL returns 404), observability on, no session KV. The custom domain and Worker name are only set for `prod`; other stages get Alchemy's derived names and no domain.
 - **Commands (repo root):**
   - `pnpm dev` → `alchemy dev` (stage `dev_<user>`), site at http://localhost:1337, everything local.
-  - `pnpm plan` / `pnpm deploy` → `alchemy plan|deploy --stage prod`.
+  - `pnpm plan:prod` / `pnpm deploy:prod` → `alchemy plan|deploy --stage prod`. Not `pnpm deploy`: that name is taken by pnpm's own built-in command (caught in code review; the script was first named `deploy`).
+  - Changing `pnpm-lock.yaml` makes the next plan show the Website as "update", because Alchemy hashes the lockfile to decide whether to rebuild.
   - `pnpm typecheck` → `tsc` for `alchemy.run.ts` plus `astro check` in the website.
 - **Switch-over:** the old wrangler `wedding` Worker (version `ac9417e0…`) was deleted with `wrangler delete`, then `alchemy deploy` ran straight away. The site was down for about 30 seconds and returned 200 right after. A second `plan` showed no changes.
 - **State:** the account's Cloudflare state store Worker `alchemy-state-store` (it already existed from the user's earlier Alchemy use; the profile dates from 2026-11-05; it was v8) was upgraded to v9 with `alchemy state bootstrap --backend cloudflare`, with the user's approval. It lives on the account's workers.dev subdomain and is token-protected. `.alchemy/` (local dev data) is gitignored.
-- **Auth:** Alchemy's own OAuth profile (`~/.alchemy/profiles/default`), not wrangler's. On 2026-12-06 the user re-signed in with **Custom** scopes: Alchemy's "Basic" set (all Developer Platform scopes, zone read, SSL, AI) plus Access read/write, Access apps, identity providers, groups and org read. The assistant pre-filled that list by editing the profile's `scopes` field before the prompt (backup at `~/.alchemy/profiles/default/cloudflare.json.bak-2026-12-06`).
+- **Auth:** Alchemy's own OAuth profile (`~/.alchemy/profiles/default`), not wrangler's. On 2026-12-06 the user re-signed in with **Custom** scopes: Alchemy's "Basic" set (all Developer Platform scopes, zone read, SSL, AI) plus Access read/write, Access apps, identity providers, groups and org read. The assistant pre-filled that list by editing the profile's `scopes` field before the prompt; its temporary backup of the old profile was deleted after the new sign-in worked.
+- **Source maps:** the wrangler setup uploaded source maps; Alchemy beta.88 has no Worker option for it, so production stack traces point at bundled code.
 - **Gotcha:** killing `alchemy dev` from a script with `pkill -f "alchemy dev"` left its sidecar, Vite runner and workerd running. Stop it with Ctrl-C, or kill those child processes too.
 - **Wrangler** is no longer a dependency. It was used once via `pnpm dlx wrangler@4` to delete the old Worker.
 

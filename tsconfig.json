@@ -6,8 +6,11 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "allowImportingTsExtensions": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["alchemy.run.ts"]
+  "include": [
+    "alchemy.run.ts"
+  ]
 }

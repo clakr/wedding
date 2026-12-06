@@ -1,6 +1,6 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Alchemy from "alchemy";
-import { Stack } from "alchemy/Stack";
+import { Stack as CurrentStack } from "alchemy/Stack";
 import * as Effect from "effect/Effect";
 import { fileURLToPath } from "node:url";
 
@@ -11,13 +11,13 @@ export default Alchemy.Stack(
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
-    const { stage } = yield* Stack;
-    const prod = stage === "prod";
+    const { stage } = yield* CurrentStack;
+    const prodIdentity =
+      stage === "prod" ? { name: "wedding-website", domain: "wedding.ckt.fyi" } : {};
 
     const website = yield* Cloudflare.Website.Astro("Website", {
       rootDir: fileURLToPath(new URL("./apps/website", import.meta.url)),
-      name: prod ? "wedding-website" : undefined,
-      domain: prod ? "wedding.ckt.fyi" : undefined,
+      ...prodIdentity,
       workersDev: false,
       sessionKVBindingName: false,
       observability: { enabled: true },
