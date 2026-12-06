@@ -31,6 +31,7 @@ On 2026-12-06, the user confirmed that the couple's names, the date and the venu
 
 - The user confirmed Moss & Merlot as the final palette.
 - The "clash with a user pick" note above is superseded. The user said the Japanese site is not a reference for this design.
+- **Correction:** the assistant viewed pages 2–3 itself. The PDF has **no arch-cropped photos**. Page 2 uses **circle** crops and plain rectangles; page 3 uses **rounded rectangles**. "Arch" appears only in the page-4 note asking for "arch-y" drapes. The claim above that photos are cropped to "arches and circles" is superseded.
 - The fonts above are superseded for now. Use Geist as a placeholder until the user confirms. See [open confirmations](open-confirmations.md).
 
 ## Open questions (as of 2026-12-06)

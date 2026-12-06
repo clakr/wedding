@@ -2,6 +2,8 @@
 
 On 2026-12-05, the user said they were leaning (not final) towards giving guests a link the user creates for each invitation, covering one or more people, instead of a name lookup or password. The goal is to know who an RSVP came from. See [decisions](decisions.md).
 
+On 2026-12-06, the user confirmed this approach ("yes it looks like"). See [decisions](decisions.md).
+
 ## Ways it can go wrong (assistant analysis, 2026-12-05)
 
 1. **Link previews count as opens.** Chat apps (Messenger, Viber, iMessage, WhatsApp) and email scanners fetch links to build previews. "Link was opened" can therefore be logged before the guest ever taps it. Track RSVP submissions and in-page actions, not page loads.

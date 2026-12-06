@@ -16,6 +16,8 @@ A dated record of planning decisions and research. Each page covers one topic. C
 
 - [Deployment](deployment.md): the site runs on Cloudflare Workers at wedding.ckt.fyi; covers the first deployment and setup (2026-12-06).
 
+- [Alchemy research](research-alchemy.md): whether alchemy.run can replace wrangler for the Worker, D1, Turnstile and Access (2026-12-06).
+
 ## Aesthetic
 
 - [Moss & Merlot](aesthetic-moss-and-merlot.md): the partner's styling guide (palette, fonts, motifs) and a proposed web direction based on it (2026-12-06).
