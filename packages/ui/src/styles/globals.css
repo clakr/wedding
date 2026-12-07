@@ -6,6 +6,8 @@
 @import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
+@source "../../../../apps/**/*.{ts,tsx,astro}";
+@source "../**/*.{ts,tsx}";
 
 @theme inline {
     --font-heading: var(--font-sans);

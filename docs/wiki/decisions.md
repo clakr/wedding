@@ -17,6 +17,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 ### 2026-12-07 (ticket #5, Invitations and the domain layer)
 
 - **Shared setup moved up (user's choice):**
+  - `packages/ui` holds the shadcn ui-sdk components and the theme from `d21caacdc723`, and both apps use it.
   - A pnpm catalog sets the shared versions (Effect and Alchemy must move together). `tsconfig.base.json` holds the shared compiler options, and `pnpm test` at the root runs every package's tests.
   - The website stays on TypeScript 6 and the root on 7, as before.
 
