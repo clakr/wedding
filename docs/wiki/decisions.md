@@ -26,6 +26,8 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Zero Trust organisation renamed to "ckt.fyi"** with the Mini Nova login design cleared (user's choice). Pending: Alchemy's sign-in can't write organisation settings, so the user makes this change in the dashboard.
 - **One-time PIN handed over:** the wedding stack now only looks it up (`IdentityProvider.lookup`) instead of owning it. Its state record was dropped with `alchemy state rm`, the plan showed no changes, and its ID is unchanged. It was renamed "One-time PIN". Destroying the wedding stack no longer removes it (user approved the assistant's recommendation).
 - **Pattern for future personal projects:** each app has its own Access application with an explicit `allowedIdps` and its own policy. Account-wide settings (organisation branding, login methods, groups) are never owned by a project stack.
+- **Prefer per-app settings over organisation-wide ones** wherever Cloudflare offers both (user's rule). The admin's Access app now sets everything it can explicitly: policy, login methods, auto-redirect, a 24h session, hidden from the App Launcher, `SameSite=Lax`, `HttpOnly`, and the binding cookie (which ties the session to the browser that logged in). Deployed and confirmed through the API.
+- **Not settable per app:** the organisation name, login-page header, footer and background, and the team domain are organisation-only in Cloudflare. A per-app logo and custom deny message or page exist in Cloudflare's API but not in Alchemy beta.88's `Access.Application`. Setting them outside Alchemy risks being reset on the next deploy, so they're left alone until Alchemy supports them.
 
 ### 2026-12-06 (ticket #4, admin behind Access)
 

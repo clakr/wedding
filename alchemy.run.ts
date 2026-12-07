@@ -28,6 +28,10 @@ const adminAccessEnv = Effect.gen(function* () {
     allowedIdps: [oneTimePin.identityProviderId],
     autoRedirectToIdentity: true,
     sessionDuration: "24h",
+    appLauncherVisible: false,
+    sameSiteCookieAttribute: "lax",
+    httpOnlyCookieAttribute: true,
+    enableBindingCookie: true,
     policies: [
       { name: "Couple", decision: "allow", include: emails.map((email) => ({ email })) },
     ],
