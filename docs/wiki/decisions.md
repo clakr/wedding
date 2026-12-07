@@ -14,6 +14,12 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-07 (ticket #5, Invitations and the domain layer)
+
+- **Shared setup moved up (user's choice):**
+  - A pnpm catalog sets the shared versions (Effect and Alchemy must move together). `tsconfig.base.json` holds the shared compiler options, and `pnpm test` at the root runs every package's tests.
+  - The website stays on TypeScript 6 and the root on 7, as before.
+
 ### 2026-12-07 (Cloudflare account clean-up)
 
 - **The account is the user's personal one;** every app under `ckt.fyi` is personal. Mini Nova was a work/client spike with nothing live, so the user had it removed rather than moving the wedding to another account.
