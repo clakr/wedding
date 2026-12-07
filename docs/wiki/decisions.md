@@ -14,6 +14,12 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-07 (TanStack Intent)
+
+- **Package skills come from TanStack Intent (user's choice).** `@tanstack/intent` is a root dev dependency. Agents load skills from installed packages, so each skill matches the pinned version. The hand-installed `alchemy-domain` and `ui-sdk` copies were deleted, because they had already drifted from the installed versions. `effect-ts`, `shadcn` and `migrate-radix-to-base` stay hand-installed, because no installed package ships them.
+- **`intent.skills` lists only the packages this project uses (user's choice):** `@alchemy.run/domain`, `@ui-sdk/core`, and TanStack Router and Start, including their core packages (`router-core`, `router-plugin`, `start-client-core`, `start-server-core`), which hold most of the guides. The core packages count as "used" by the assistant's judgment call. Excluded: `dotenv`, `get-tsconfig`, `@tanstack/devtools-event-client` and `@tanstack/virtual-file-routes`.
+- **Subagents use SubQ Savant 1.4 Free until 2026-12-14** for testing (user's choice), and switch to the default Claude models when it hits its daily request limit.
+
 ### 2026-12-07 (ticket #5, Invitations and the domain layer)
 
 - **Domain layer:** `@alchemy.run/domain` instead of a plain module over D1 (user's choice: "we're using Alchemy anyway"). Recorded in [ADR 0002](../adr/0002-alchemy-domain-model.md). This supersedes "Test seam: the shared domain module against local D1" and "#5: one D1 bound to both apps".
@@ -33,7 +39,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
   - The website stays on TypeScript 6 and the root on 7, as before.
 - **Theme fix:** `web.css` sets `color-scheme: light dark`, which made ui-sdk parts render with dark-mode text on the light theme in a dark-mode OS. An unlayered `color-scheme` rule in `globals.css` now ties them to the app's theme.
 - **Admin forms use TanStack Form (user's choice),** validated with the domain's own schemas through Effect's Standard Schema support.
-- **Agent skills:** `effect-ts` (its "install latest" step skipped, to keep Effect on the version Alchemy pins) and `alchemy-domain` were installed. `AGENTS.md` points to Effect's bundled guide and Alchemy's `llms.txt`.
+- **Agent skills (partly superseded the same day, see TanStack Intent below):** `effect-ts` (its "install latest" step skipped, to keep Effect on the version Alchemy pins) and `alchemy-domain` were installed. `AGENTS.md` points to Effect's bundled guide and Alchemy's `llms.txt`.
 
 ### 2026-12-07 (Cloudflare account clean-up)
 

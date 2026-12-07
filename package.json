@@ -18,10 +18,23 @@
     "@alchemy.run/domain": "catalog:",
     "@alchemy.run/frontend-frameworks": "catalog:",
     "@effect/platform-node": "catalog:",
+    "@tanstack/intent": "^0.5.7",
     "@types/node": "catalog:",
     "@wedding/server": "workspace:*",
     "alchemy": "catalog:",
     "effect": "catalog:",
     "typescript": "^7.0.2"
+  },
+  "intent": {
+    "skills": [
+      "@alchemy.run/domain",
+      "@ui-sdk/core",
+      "@tanstack/react-router",
+      "@tanstack/react-start",
+      "@tanstack/router-core",
+      "@tanstack/router-plugin",
+      "@tanstack/start-client-core",
+      "@tanstack/start-server-core"
+    ]
   }
 }
