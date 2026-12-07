@@ -1,8 +1,11 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
+import * as DomainCloudflare from "@alchemy.run/domain/Cloudflare";
+import Server from "@wedding/server/server";
 import * as Alchemy from "alchemy";
 import { Stack as CurrentStack } from "alchemy/Stack";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import { fileURLToPath } from "node:url";
 
@@ -45,12 +48,14 @@ const adminAccessEnv = Effect.gen(function* () {
 export default Alchemy.Stack(
   "wedding",
   {
-    providers: Cloudflare.providers(),
+    providers: Layer.mergeAll(Cloudflare.providers(), DomainCloudflare.providers()),
     state: Cloudflare.state(),
   },
   Effect.gen(function* () {
     const { stage } = yield* CurrentStack;
     const isProd = stage === "prod";
+
+    const server = yield* Server;
 
     const website = yield* Cloudflare.Website.Astro("Website", {
       rootDir: fileURLToPath(new URL("./apps/website", import.meta.url)),

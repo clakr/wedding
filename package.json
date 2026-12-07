@@ -15,9 +15,11 @@
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",
+    "@alchemy.run/domain": "catalog:",
     "@alchemy.run/frontend-frameworks": "catalog:",
     "@effect/platform-node": "catalog:",
     "@types/node": "catalog:",
+    "@wedding/server": "workspace:*",
     "alchemy": "catalog:",
     "effect": "catalog:",
     "typescript": "^7.0.2"

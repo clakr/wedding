@@ -55,3 +55,11 @@ Source: the assistant's own work on [#4](https://github.com/clakr/wedding/issues
 - **Gotcha:** don't set `runWorkerFirst` outside `prod`. Under `alchemy dev` it sends Vite's dev modules to the Worker, which returns 404 for them, so the client never boots.
 
 Related: [decisions](decisions.md), [Alchemy research](research-alchemy.md).
+
+## Server Worker and D1 (2026-12-07, ticket #5)
+
+- `packages/server/src/server.ts` is an Effect-style `Cloudflare.Worker`. It hosts the `Wedding` model on Durable Objects (one class, `Wedding.Domain`) and serves `AdminApi` under `/api/`. It has `workersDev: false` and no domain. Its only way in is the admin's `SERVER` service binding.
+- The stack registers `DomainCloudflare.providers()` next to `Cloudflare.providers()`. Without it, the deploy fails with no provider for `Cloudflare.Domain.Backfill`.
+- D1 (`packages/server/src/database.ts`) gets its migrations from `packages/server/migrations`, resolved from the repo root where `alchemy` runs. Only the server binds it.
+- **Gotcha:** an applied migration file must never be edited. Alchemy fails on a rewritten history. For a dev-only reset, `alchemy state rm wedding/dev_<user>/Database` recreates the local database on the next `pnpm dev`. Never do that on `prod`.
+- `pnpm dev` on 2026-12-07 used port 1337 for the website, 1338 for the server and 1339 for the admin. Read the ports from the log; they move.

@@ -25,6 +25,8 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
   - Guest ids are `<invitationId>.<n>` (assistant's judgment call). Limits are 100 characters for a label, 80 per name and 20 Guests per Invitation (assistant's proposal, confirmed by the user).
   - The prod D1 database is named `wedding`, with its primary copy in Asia Pacific (`primaryLocationHint: "apac"`, which can't change later). Both were the assistant's proposal, confirmed by the user.
   - The admin list shows the newest Invitation first, and its search ignores accents (assistant's judgment calls).
+- **Server trust (assistant's proposal, confirmed by the user):** the server trusts the couple's email that the admin Worker puts in a header it always overwrites, after verifying the Access token. It doesn't verify the token again. This replaced code adapted from Mini Nova, a work project, which the user asked to rewrite from official docs. Alchemy's `ctx.access` can't be used, because the server has no hostname that Access fronts.
+- **Mini Nova isn't a reference** for this repo's code (user's rule): it's a work project and this repo is public. Use official docs.
 - **Shared setup moved up (user's choice):**
   - `packages/ui` holds the shadcn ui-sdk components and the theme from `d21caacdc723`, and both apps use it.
   - A pnpm catalog sets the shared versions (Effect and Alchemy must move together). `tsconfig.base.json` holds the shared compiler options, and `pnpm test` at the root runs every package's tests.
