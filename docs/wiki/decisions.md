@@ -14,6 +14,19 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-07 (Cloudflare account clean-up)
+
+- **The account is the user's personal one;** every app under `ckt.fyi` is personal. Mini Nova was a work/client spike with nothing live, so the user had it removed rather than moving the wedding to another account.
+- **Removed (user-approved):**
+  - Mini Nova's Alchemy stage `live_clarktolosa`, destroyed from `~/projects/mininova`: 2 Workers, a workflow and the "Mini Nova" Access app.
+  - Its state records, including `dev_clarktolosa`.
+  - The dashboard-made "MiniNova Staff" Access group.
+  - The "Cloudflare account" login method (user's choice).
+  - The Mini Nova repo was bumped to Alchemy beta.88 only for the destroy, then restored to its committed beta.87 files. Redeploying it later would need that upgrade, because the state store is v9.
+- **Zero Trust organisation renamed to "ckt.fyi"** with the Mini Nova login design cleared (user's choice). Pending: Alchemy's sign-in can't write organisation settings, so the user makes this change in the dashboard.
+- **One-time PIN handed over:** the wedding stack now only looks it up (`IdentityProvider.lookup`) instead of owning it. Its state record was dropped with `alchemy state rm`, the plan showed no changes, and its ID is unchanged. It was renamed "One-time PIN". Destroying the wedding stack no longer removes it (user approved the assistant's recommendation).
+- **Pattern for future personal projects:** each app has its own Access application with an explicit `allowedIdps` and its own policy. Account-wide settings (organisation branding, login methods, groups) are never owned by a project stack.
+
 ### 2026-12-06 (ticket #4, admin behind Access)
 
 - **Framework:** TanStack Start, rendered on the client, deployed with `Cloudflare.Website.Vite` (user's choice; supersedes the spec's "Single Astro app" for admin).

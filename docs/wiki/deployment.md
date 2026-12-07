@@ -49,7 +49,8 @@ Source: the assistant's own work on [#4](https://github.com/clakr/wedding/issues
 - **Protection:** an Access self-hosted application for the hostname, with the account's one-time-PIN identity provider and an allow policy for `ADMIN_EMAILS`. The Worker checks the Access JWT on every request, assets included. See [decisions](decisions.md) for why.
 - **Deploy-time config:** the gitignored `.env` at the repo root, which Alchemy loads, must hold `ADMIN_EMAILS=a@x,b@y` and `ACCESS_TEAM_DOMAIN=<team>.cloudflareaccess.com`. `deploy:prod` and `plan:prod` stop with a config error if either is missing or malformed. `alchemy dev` doesn't need them.
 - **Local:** `pnpm dev` serves the admin on the next free port after the website (1338) and signs every request in as `dev@localhost`.
-- **Gotcha:** the one-time-PIN IdP is a singleton per account, and Alchemy owns it. Destroying the `prod` stage would delete it, along with any other Access app's PIN login on the account.
+- **Gotcha (superseded 2026-12-07):** the one-time-PIN IdP is a singleton per account, and Alchemy owns it. Destroying the `prod` stage would delete it, along with any other Access app's PIN login on the account. Since 2026-12-07 the stack only looks it up, so this no longer applies (see [decisions](decisions.md)).
+- **Account-wide Access settings** (organisation name and login design, team domain, login methods, groups) are shared by every app on the account. They are managed in the dashboard, not by this stack. Alchemy's sign-in can read the organisation but not write it.
 - **Gotcha:** Start's SPA mode and prerendering don't build under Alchemy's Cloudflare plugin: the prerender looks for `dist/server/server.js`, which isn't emitted. Use `ssr: false` instead.
 - **Gotcha:** don't set `runWorkerFirst` outside `prod`. Under `alchemy dev` it sends Vite's dev modules to the Worker, which returns 404 for them, so the client never boots.
 

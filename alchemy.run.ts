@@ -20,9 +20,7 @@ const accessTeamDomain = Config.schema(
 
 const adminAccessEnv = Effect.gen(function* () {
   const emails = yield* adminEmails;
-  const oneTimePin = yield* Cloudflare.Access.IdentityProvider("OneTimePin", {
-    type: "onetimepin",
-  });
+  const oneTimePin = Cloudflare.Access.IdentityProvider.lookup({ type: "onetimepin" });
   const adminApp = yield* Cloudflare.Access.Application("AdminAccess", {
     type: "self_hosted",
     name: "Wedding admin",
