@@ -20,6 +20,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
   - `packages/ui` holds the shadcn ui-sdk components and the theme from `d21caacdc723`, and both apps use it.
   - A pnpm catalog sets the shared versions (Effect and Alchemy must move together). `tsconfig.base.json` holds the shared compiler options, and `pnpm test` at the root runs every package's tests.
   - The website stays on TypeScript 6 and the root on 7, as before.
+- **Theme fix:** `web.css` sets `color-scheme: light dark`, which made ui-sdk parts render with dark-mode text on the light theme in a dark-mode OS. An unlayered `color-scheme` rule in `globals.css` now ties them to the app's theme.
 
 ### 2026-12-07 (Cloudflare account clean-up)
 
