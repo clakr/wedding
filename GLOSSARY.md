@@ -4,6 +4,10 @@ The website for Clark & Kim's wedding: public details, plus the actions guests t
 
 ## Guests
 
+**Couple**:
+Clark and Kim, who send the Invitations and run the admin.
+_Avoid_: admin, staff, owner
+
 **Invitation**:
 One invitation sent by the couple, covering one or more Guests and identified by a single personal link.
 _Avoid_: household, party, group, invite code
