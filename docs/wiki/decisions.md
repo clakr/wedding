@@ -33,6 +33,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
   - The website stays on TypeScript 6 and the root on 7, as before.
 - **Theme fix:** `web.css` sets `color-scheme: light dark`, which made ui-sdk parts render with dark-mode text on the light theme in a dark-mode OS. An unlayered `color-scheme` rule in `globals.css` now ties them to the app's theme.
 - **Admin forms use TanStack Form (user's choice),** validated with the domain's own schemas through Effect's Standard Schema support.
+- **Agent skills:** `effect-ts` (its "install latest" step skipped, to keep Effect on the version Alchemy pins) and `alchemy-domain` were installed. `AGENTS.md` points to Effect's bundled guide and Alchemy's `llms.txt`.
 
 ### 2026-12-07 (Cloudflare account clean-up)
 
