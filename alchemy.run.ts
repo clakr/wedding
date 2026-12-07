@@ -2,6 +2,7 @@ import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as DomainCloudflare from "@alchemy.run/domain/Cloudflare";
 import Server from "@wedding/server/server";
 import * as Alchemy from "alchemy";
+import * as Output from "alchemy/Output";
 import { Stack as CurrentStack } from "alchemy/Stack";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
@@ -9,6 +10,7 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import { fileURLToPath } from "node:url";
 
+const WEBSITE_DOMAIN = "wedding.ckt.fyi";
 const ADMIN_DOMAIN = "admin.wedding.ckt.fyi";
 
 const adminEmails = Config.Array(
@@ -59,7 +61,7 @@ export default Alchemy.Stack(
 
     const website = yield* Cloudflare.Website.Astro("Website", {
       rootDir: fileURLToPath(new URL("./apps/website", import.meta.url)),
-      ...(isProd ? { name: "wedding-website", domain: "wedding.ckt.fyi" } : {}),
+      ...(isProd ? { name: "wedding-website", domain: WEBSITE_DOMAIN } : {}),
       workersDev: false,
       sessionKVBindingName: false,
       observability: { enabled: true },
@@ -72,9 +74,15 @@ export default Alchemy.Stack(
             name: "wedding-admin",
             domain: ADMIN_DOMAIN,
             assets: { runWorkerFirst: true },
-            env: yield* adminAccessEnv,
           }
         : {}),
+      env: {
+        SERVER: server,
+        WEBSITE_URL: isProd
+          ? `https://${WEBSITE_DOMAIN}`
+          : Output.map(website.url, (url) => url ?? ""),
+        ...(isProd ? yield* adminAccessEnv : {}),
+      },
       main: "src/worker.ts",
       workersDev: false,
       observability: { enabled: true },
