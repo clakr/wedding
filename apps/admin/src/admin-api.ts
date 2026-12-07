@@ -2,7 +2,10 @@ import { AdminApi } from "@wedding/domain/admin-api.api";
 import type { InvitationGuests } from "@wedding/domain/invitation/guest";
 import { InvitationId } from "@wedding/domain/invitation/invitation.id";
 import type { InvitationLabel } from "@wedding/domain/invitation/invitation-label";
-import { newPersonalLinkCode } from "@wedding/domain/personal-link/personal-link-code";
+import {
+  newPersonalLinkCode,
+  type PersonalLinkCode,
+} from "@wedding/domain/personal-link/personal-link-code";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
@@ -27,36 +30,68 @@ const getRuntime = (): Runtime =>
     ),
   ));
 
-/** The last write this tab made, so the next list includes it. */
-type QueryOptions = NonNullable<Parameters<(typeof AdminApi.Client.Service)["Invitations"]>[1]>;
-type WrittenReceipts = QueryOptions["atLeast"];
-
-let lastWrite: WrittenReceipts;
-
 export const listInvitations = () =>
   getRuntime().runPromise(
     Effect.gen(function* () {
       const api = yield* AdminApi.Client;
-      return yield* api.Invitations({}, lastWrite === undefined ? {} : { atLeast: lastWrite });
+      return yield* api.Invitations({});
     }),
   );
 
-export interface NewInvitation {
+export interface NewInvitationIdentity {
+  readonly invitationId: typeof InvitationId.Type;
+  readonly code: PersonalLinkCode;
+}
+
+/** The Invitation's id and Personal link code, made once so retries keep them. */
+export const newInvitationIdentity = (): Promise<NewInvitationIdentity> =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const random = yield* SecureRandom.SecureRandom;
+      return {
+        invitationId: InvitationId.make(yield* random.uuidV4()),
+        code: yield* newPersonalLinkCode,
+      };
+    }),
+  );
+
+/** A fresh idempotency key for one set of Invitation details. */
+export const newCommandId = (): Promise<string> =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const random = yield* SecureRandom.SecureRandom;
+      return yield* random.uuidV4();
+    }),
+  );
+
+export interface NewInvitation extends NewInvitationIdentity {
+  readonly commandId: string;
   readonly label: typeof InvitationLabel.Type;
   readonly guests: typeof InvitationGuests.Type;
 }
 
-export const createInvitation = (input: NewInvitation) =>
+export interface CreatedInvitation {
+  /** Whether the Invitations list already showed it when the command answered. */
+  readonly listed: boolean;
+}
+
+export const createInvitation = (input: NewInvitation): Promise<CreatedInvitation> =>
   getRuntime().runPromise(
     Effect.gen(function* () {
       const api = yield* AdminApi.Client;
-      const random = yield* SecureRandom.SecureRandom;
-      const receipt = yield* api.CreateInvitation({
-        invitationId: InvitationId.make(yield* random.uuidV4()),
-        label: input.label,
-        guests: input.guests,
-        code: yield* newPersonalLinkCode,
-      });
-      lastWrite = receipt.commits;
+      const receipt = yield* api.CreateInvitation(
+        {
+          invitationId: input.invitationId,
+          label: input.label,
+          guests: input.guests,
+          code: input.code,
+        },
+        { commandId: input.commandId },
+      );
+      // The command is committed: a wait that fails only means the row may arrive later.
+      return yield* api.Invitations({}, { atLeast: receipt.commits }).pipe(
+        Effect.as({ listed: true }),
+        Effect.catch(() => Effect.succeed({ listed: false })),
+      );
     }),
   );

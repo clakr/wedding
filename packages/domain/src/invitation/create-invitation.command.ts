@@ -2,9 +2,9 @@ import * as Domain from "@alchemy.run/domain";
 import * as Schema from "effect/Schema";
 import { CoupleAccess } from "../couple.middleware.ts";
 import { PersonalLinkCode } from "../personal-link/personal-link-code.ts";
-import { Guest, InvitationGuests } from "./guest.ts";
+import { Guest, InvitationGuestsInput } from "./guest.ts";
 import { InvitationId } from "./invitation.id.ts";
-import { InvitationLabel } from "./invitation-label.ts";
+import { InvitationLabel, InvitationLabelInput } from "./invitation-label.ts";
 
 export class InvitationCreated extends Domain.Event(
   "InvitationCreated",
@@ -36,8 +36,8 @@ export class CreateInvitation extends Domain.Command(
     middleware: [CoupleAccess],
     input: {
       invitationId: InvitationId,
-      label: InvitationLabel,
-      guests: InvitationGuests,
+      label: InvitationLabelInput,
+      guests: InvitationGuestsInput,
       code: PersonalLinkCode,
     },
     events: [InvitationCreated, PersonalLinkIssued],

@@ -1,22 +1,42 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { Button } from "@wedding/ui/components/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@wedding/ui/components/card";
-import { Field, FieldLabel } from "@wedding/ui/components/field";
+import { Field, FieldError, FieldLabel } from "@wedding/ui/components/field";
 import { Input } from "@wedding/ui/components/input";
 import { useId, useState } from "react";
 import { listInvitations } from "../admin-api";
 import { Route as RootRoute } from "./__root";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { created?: boolean } => ({
+    created: search.created === true || search.created === "true" ? true : undefined,
+  }),
   loader: () => listInvitations(),
   component: Invitations,
+  errorComponent: InvitationsError,
 });
+
+function InvitationsError() {
+  const router = useRouter();
+  return (
+    <main className="flex flex-col gap-4">
+      <h1 className="text-lg font-medium">Invitations</h1>
+      <Field>
+        <FieldError>Couldn't load the Invitations.</FieldError>
+        <Button className="self-start" onClick={() => void router.invalidate()}>
+          Try again
+        </Button>
+      </Field>
+    </main>
+  );
+}
 
 const searchable = (text: string) =>
   text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 function Invitations() {
   const invitations = Route.useLoaderData();
+  const { created } = Route.useSearch();
   const { websiteUrl } = RootRoute.useLoaderData();
   const [query, setQuery] = useState("");
   const searchId = useId();
@@ -36,6 +56,11 @@ function Invitations() {
         <FieldLabel htmlFor={searchId}>Search by label or Guest name</FieldLabel>
         <Input id={searchId} type="search" value={query} onValueChange={setQuery} autoFocus />
       </Field>
+      {created && (
+        <p className="text-xs text-muted-foreground">
+          The Invitation was created; it may take a moment to appear.
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
         {shown.length} of {invitations.length} Invitations
       </p>

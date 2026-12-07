@@ -14,15 +14,17 @@ export const InvitationDirectoryLive = InvitationDirectory.toLayer(
   Effect.gen(function* () {
     const store = yield* InvitationDirectoryStore;
     return Effect.fnUntraced(function* (batch) {
-      yield* store.put(
-        batch.map(({ key, event, envelope }) => ({
-          invitationId: key.id,
-          label: event.label,
-          guests: event.guests.map((guest) => guest.name),
-          code: event.code,
-          createdAt: envelope.at,
-        })),
-      );
+      yield* store
+        .put(
+          batch.map(({ key, event, envelope }) => ({
+            invitationId: key.id,
+            label: event.label,
+            guests: event.guests.map((guest) => guest.name),
+            code: event.code,
+            createdAt: envelope.at,
+          })),
+        )
+        .pipe(Effect.orDie);
     });
   }),
 );

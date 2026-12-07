@@ -1,5 +1,8 @@
 import type { D1Database } from "@cloudflare/workers-types";
-import { InvitationRow } from "@wedding/domain/invitation/invitation-directory-store";
+import {
+  InvitationDirectoryUnavailable,
+  InvitationRow,
+} from "@wedding/domain/invitation/invitation-directory-store";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
@@ -37,11 +40,19 @@ export const makeD1InvitationDirectoryStore = <R>(database: Effect.Effect<D1Data
         .prepare(upsert)
         .bind(stored.invitation_id, stored.label, stored.guests, stored.code, stored.created_at);
     });
-    yield* Effect.promise(() => db.batch(statements));
+    yield* Effect.tryPromise({
+      try: () => db.batch(statements),
+      catch: () => new InvitationDirectoryUnavailable(),
+    });
   }),
   list: Effect.gen(function* () {
     const db = yield* database;
-    const { results } = yield* Effect.promise(() => db.prepare(selectAll).all());
-    return yield* Effect.forEach(results, (result) => decodeStored(result).pipe(Effect.orDie));
+    const { results } = yield* Effect.tryPromise({
+      try: () => db.prepare(selectAll).all(),
+      catch: () => new InvitationDirectoryUnavailable(),
+    });
+    return yield* Effect.forEach(results, (result) =>
+      decodeStored(result).pipe(Effect.mapError(() => new InvitationDirectoryUnavailable())),
+    );
   }),
 });

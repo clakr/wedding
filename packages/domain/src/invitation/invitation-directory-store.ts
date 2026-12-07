@@ -18,14 +18,26 @@ export const InvitationRow = Schema.Struct({
 });
 export type InvitationRow = typeof InvitationRow.Type;
 
+/** The Invitation directory could not be read or written. */
+export class InvitationDirectoryUnavailable extends Schema.TaggedError<InvitationDirectoryUnavailable>()(
+  "InvitationDirectoryUnavailable",
+  {},
+) {}
+
 /** Where the admin's list of Invitations is kept, outside the model. */
 export class InvitationDirectoryStore extends Context.Service<
   InvitationDirectoryStore,
   {
     /** Insert rows, or update an Invitation's row while keeping when it was created. */
-    readonly put: (rows: ReadonlyArray<InvitationRow>) => Effect.Effect<void, never, RuntimeContext>;
+    readonly put: (
+      rows: ReadonlyArray<InvitationRow>,
+    ) => Effect.Effect<void, InvitationDirectoryUnavailable, RuntimeContext>;
     /** Every Invitation, newest first. */
-    readonly list: Effect.Effect<ReadonlyArray<InvitationRow>, never, RuntimeContext>;
+    readonly list: Effect.Effect<
+      ReadonlyArray<InvitationRow>,
+      InvitationDirectoryUnavailable,
+      RuntimeContext
+    >;
   }
 >()("Wedding/InvitationDirectoryStore") {}
 

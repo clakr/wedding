@@ -41,4 +41,17 @@ describe("D1 Invitation directory", () => {
       { ...created, label: "Ana and Ben", guests: ["Ana Cruz", "Ben Reyes"] },
     ]);
   });
+
+  it("fails with a typed error when a stored row can't be read", async () => {
+    await env.DB.prepare(
+      `INSERT INTO invitation_directory (invitation_id, label, guests, code, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
+    )
+      .bind("inv-bad", "A corrupt row", "not json", "AAAAAAAAAAAAAAAAAAAAAA", "2027-01-10T04:00:00Z")
+      .run();
+
+    const error = await Effect.runPromise(Effect.flip(store.list));
+    expect(error._tag).toBe("InvitationDirectoryUnavailable");
+    expect(JSON.stringify(error)).not.toContain("A corrupt row");
+  });
 });

@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import * as SchemaTransformation from "effect/SchemaTransformation";
 
 export const GuestId = Schema.String.pipe(Schema.brand("GuestId"));
 export type GuestId = typeof GuestId.Type;
@@ -16,6 +17,14 @@ export const guestCount = [
 
 /** The named Guests an Invitation is created with. */
 export const InvitationGuests = Schema.Array(GuestName).check(...guestCount);
+
+/** A Guest name as a client sends it: surrounding whitespace is trimmed before the rules apply. */
+export const GuestNameInput = Schema.String.pipe(
+  Schema.decodeTo(GuestName, SchemaTransformation.trim()),
+);
+
+/** Invitation Guests as a client sends them. */
+export const InvitationGuestsInput = Schema.Array(GuestNameInput).check(...guestCount);
 
 export const Guest = Schema.Struct({ guestId: GuestId, name: GuestName });
 export type Guest = typeof Guest.Type;

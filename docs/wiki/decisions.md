@@ -14,6 +14,14 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-07 (ticket #5 follow-ups, from the gotchas of `b1e06b9e7867`)
+
+- **Creating an Invitation is idempotent (user's request):** the form makes the Invitation id and Personal link code once, and sends a `commandId` that changes only when the details change (user's choice). Resending the same details returns the first receipt. Sending edited details after a create that went through gets `InvitationAlreadyExists`, shown as "already created with the earlier details". Alchemy beta.88 doesn't reject a reused `commandId` with different input for decision commands, which is why the id changes with the details.
+- **Label and Guest names are trimmed, not rejected (user's request):** the command input trims before the rules apply. Events, state and the directory row keep the strict check.
+- **Read after create (user's choice):** after the command, the admin waits for the Invitations query with the command's receipt, so a created Invitation is in D1 for every tab and device. This replaces the per-tab `lastWrite`. `consistency: "strong"` was tried first, but in beta.88 it waits only for Views, not Projections. If the wait fails, the list says the Invitation may take a moment to appear.
+- **D1 failures are typed:** the directory store fails with `InvitationDirectoryUnavailable`, the Invitations query declares it, and the admin list shows "Couldn't load the Invitations" with Try again. The projection turns a failed write into a defect, so Alchemy logs it and retries every 10 seconds (assistant's judgment call, over an uncapped retry inside the handler).
+- **Guest ids must never be reused:** added to #8 as an acceptance criterion (user's choice).
+
 ### 2026-12-07 (TanStack Intent)
 
 - **Package skills come from TanStack Intent (user's choice).** `@tanstack/intent` is a root dev dependency. Agents load skills from installed packages, so each skill matches the pinned version. The hand-installed `alchemy-domain` and `ui-sdk` copies were deleted, because they had already drifted from the installed versions. `effect-ts`, `shadcn` and `migrate-radix-to-base` stay hand-installed, because no installed package ships them.
