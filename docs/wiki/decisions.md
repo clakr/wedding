@@ -14,6 +14,13 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-09 (admin app shell)
+
+- **The admin uses an app shell with a sidebar (user's request),** after shadcn's `sidebar-07` block: the sidebar collapses to icons and has a rail. There's no sidebar header (user's choice). The footer has a menu with the signed-in email and Log out (user's choice). That block isn't published for the `ui-sdk-mira` style, so it was rebuilt from the `sidebar`, `dropdown-menu` and `avatar` components.
+- **Log out goes to `/cdn-cgi/access/logout`,** Access's own logout URL. It ends the Access session for every app, not just the admin. It does nothing in dev, where there's no Access.
+- **The sidebar shows the email only:** the Access token has no display name, so the avatar shows the email's first letter (assistant's judgment call).
+- **`@ui-sdk/core/web.css` was removed from `globals.css`** (assistant's judgment call). It was left over from the ui-sdk setup before shadcn, and shadcn's `ui-sdk-mira` style doesn't include it. Its default dialog and link rules centred the mobile sidebar sheet and underlined the menu links. The `color-scheme` rule that worked around it went with it.
+
 ### 2026-12-07 (ticket #5 follow-ups, from the gotchas of `b1e06b9e7867`)
 
 - **Creating an Invitation is idempotent (user's request):** the form makes the Invitation id and Personal link code once, and sends a `commandId` that changes only when the details change (user's choice). Resending the same details returns the first receipt. Sending edited details after a create that went through gets `InvitationAlreadyExists`, shown as "already created with the earlier details". Alchemy beta.88 doesn't reject a reused `commandId` with different input for decision commands, which is why the id changes with the details.
@@ -44,7 +51,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
   - `packages/ui` holds the shadcn ui-sdk components and the theme from `d21caacdc723`, and both apps use it.
   - A pnpm catalog sets the shared versions (Effect and Alchemy must move together). `tsconfig.base.json` holds the shared compiler options, and `pnpm test` at the root runs every package's tests.
   - The website stays on TypeScript 6 and the root on 7, as before.
-- **Theme fix:** `web.css` sets `color-scheme: light dark`, which made ui-sdk parts render with dark-mode text on the light theme in a dark-mode OS. An unlayered `color-scheme` rule in `globals.css` now ties them to the app's theme.
+- **Theme fix (superseded 2026-12-09, when `web.css` was removed):** `web.css` sets `color-scheme: light dark`, which made ui-sdk parts render with dark-mode text on the light theme in a dark-mode OS. An unlayered `color-scheme` rule in `globals.css` now ties them to the app's theme.
 - **Admin forms use TanStack Form (user's choice),** validated with the domain's own schemas through Effect's Standard Schema support.
 - **Agent skills (partly superseded the same day, see TanStack Intent below):** `effect-ts` (its "install latest" step skipped, to keep Effect on the version Alchemy pins) and `alchemy-domain` were installed. `AGENTS.md` points to Effect's bundled guide and Alchemy's `llms.txt`.
 

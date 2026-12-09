@@ -1,10 +1,12 @@
-import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@wedding/ui/components/sidebar";
 import globalsCss from "@wedding/ui/globals.css?url";
 import { env } from "cloudflare:workers";
 import type { ReactNode } from "react";
 import { IDENTITY_HEADER } from "../access";
+import { AppSidebar } from "../components/app-sidebar";
 
 const getAdminContext = createServerFn().handler(() => ({
   email: getRequestHeader(IDENTITY_HEADER) ?? null,
@@ -44,14 +46,16 @@ function RootDocument({ children }: { children: ReactNode }) {
 function Layout() {
   const { email } = Route.useLoaderData();
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 p-4">
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <Link to="/" className="font-medium">
-          Wedding admin
-        </Link>
-        <span className="text-xs text-muted-foreground">Signed in as {email}</span>
-      </header>
-      <Outlet />
-    </div>
+    <SidebarProvider>
+      <AppSidebar email={email} />
+      <SidebarInset>
+        <header className="flex h-12 shrink-0 items-center gap-2 px-4">
+          <SidebarTrigger className="-ml-1" />
+        </header>
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 pt-0">
+          <Outlet />
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

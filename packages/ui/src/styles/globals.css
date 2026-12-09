@@ -1,6 +1,5 @@
 @layer ui-sdk;
 @import "tailwindcss";
-@import "@ui-sdk/core/web.css" layer(components);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
@@ -119,14 +118,6 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
-}
-
-/* Unlayered, so it outranks web.css's `color-scheme: light dark`: ui-sdk parts follow the app's theme, not the OS. */
-:root {
-  color-scheme: light;
-}
-.dark {
-  color-scheme: dark;
 }
 
 @layer base {
