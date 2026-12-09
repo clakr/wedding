@@ -11,8 +11,8 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
-  FieldLegend,
   FieldSet,
+  FieldTitle,
 } from "@wedding/ui/components/field";
 import { Input } from "@wedding/ui/components/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@wedding/ui/components/input-group";
@@ -49,6 +49,7 @@ export function NewInvitationForm({
   onCancel: () => void;
 }) {
   const labelId = useId();
+  const guestsId = useId();
   const [failed, setFailed] = useState(false);
   const [reused, setReused] = useState(false);
   const identity = useRef<Promise<NewInvitationIdentity> | undefined>(undefined);
@@ -108,7 +109,6 @@ export function NewInvitationForm({
             {(field) => (
               <Field data-invalid={invalid(field.state.meta.errors)}>
                 <FieldLabel htmlFor={labelId}>Label</FieldLabel>
-                <FieldDescription>Only you see this.</FieldDescription>
                 <Input
                   id={labelId}
                   value={field.state.value}
@@ -117,14 +117,21 @@ export function NewInvitationForm({
                   aria-invalid={invalid(field.state.meta.errors)}
                   autoFocus
                 />
+                <FieldDescription>Only you see this.</FieldDescription>
                 <FieldError errors={issuesOf(field.state.meta.errors)} />
               </Field>
             )}
           </form.Field>
           <form.Field name="guests" mode="array">
             {(guests) => (
-              <FieldSet>
-                <FieldLegend variant="label">Guests</FieldLegend>
+              <FieldSet aria-labelledby={guestsId}>
+                <div className="flex items-center justify-between gap-2">
+                  <FieldTitle id={guestsId}>Guests</FieldTitle>
+                  <Button variant="ghost" size="xs" onClick={() => guests.pushValue("")}>
+                    <IconPlus data-icon="inline-start" />
+                    Add Guest
+                  </Button>
+                </div>
                 {guests.state.value.map((_, index) => (
                   <form.Field key={index} name={`guests[${index}]`}>
                     {(field) => (
@@ -154,10 +161,6 @@ export function NewInvitationForm({
                     )}
                   </form.Field>
                 ))}
-                <Button variant="outline" className="w-full border-dashed" onClick={() => guests.pushValue("")}>
-                  <IconPlus data-icon="inline-start" />
-                  Add Guest
-                </Button>
                 <FieldError errors={issuesOf(guests.state.meta.errors)} />
               </FieldSet>
             )}
