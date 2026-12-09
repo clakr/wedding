@@ -26,7 +26,6 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 
 - **Package skills come from TanStack Intent (user's choice).** `@tanstack/intent` is a root dev dependency. Agents load skills from installed packages, so each skill matches the pinned version. The hand-installed `alchemy-domain` and `ui-sdk` copies were deleted, because they had already drifted from the installed versions. `effect-ts`, `shadcn` and `migrate-radix-to-base` stay hand-installed, because no installed package ships them.
 - **`intent.skills` lists only the packages this project uses (user's choice):** `@alchemy.run/domain`, `@ui-sdk/core`, and TanStack Router and Start, including their core packages (`router-core`, `router-plugin`, `start-client-core`, `start-server-core`), which hold most of the guides. The core packages count as "used" by the assistant's judgment call. Excluded: `dotenv`, `get-tsconfig`, `@tanstack/devtools-event-client` and `@tanstack/virtual-file-routes`.
-- **Subagents use SubQ Savant 1.4 Free until 2026-12-14** for testing (user's choice), and switch to the default Claude models when it hits its daily request limit.
 
 ### 2026-12-07 (ticket #5, Invitations and the domain layer)
 
