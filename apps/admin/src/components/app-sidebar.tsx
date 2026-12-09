@@ -22,7 +22,7 @@ export function AppSidebar({ email }: { email: string | null }) {
             <SidebarMenuItem>
               <SidebarMenuButton
                 render={<Link to="/" />}
-                isActive={pathname === "/" || pathname.startsWith("/invitations/")}
+                isActive={pathname === "/"}
                 tooltip="Invitations"
               >
                 <IconMail />

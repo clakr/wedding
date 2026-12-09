@@ -52,7 +52,7 @@ function Layout() {
         <header className="flex h-12 shrink-0 items-center gap-2 px-4">
           <SidebarTrigger className="-ml-1" />
         </header>
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 pt-0">
+        <div className="flex w-full flex-col gap-6 p-4 pt-0">
           <Outlet />
         </div>
       </SidebarInset>

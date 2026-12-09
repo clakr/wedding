@@ -31,6 +31,8 @@
       "@ui-sdk/core",
       "@tanstack/react-router",
       "@tanstack/react-start",
+      "@tanstack/react-table",
+      "@tanstack/table-core",
       "@tanstack/router-core",
       "@tanstack/router-plugin",
       "@tanstack/start-client-core",
