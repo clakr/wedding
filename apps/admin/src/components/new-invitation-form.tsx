@@ -1,11 +1,22 @@
+import { IconPlus, IconX } from "@tabler/icons-react";
 import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 import { InvitationAlreadyExists } from "@wedding/domain/invitation/create-invitation.command";
 import { InvitationGuestsInput } from "@wedding/domain/invitation/guest";
 import { InvitationLabelInput } from "@wedding/domain/invitation/invitation-label";
 import { Button } from "@wedding/ui/components/button";
-import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@wedding/ui/components/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@wedding/ui/components/field";
 import { Input } from "@wedding/ui/components/input";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@wedding/ui/components/input-group";
+import { SheetFooter } from "@wedding/ui/components/sheet";
 import * as Schema from "effect/Schema";
 import { useId, useRef, useState } from "react";
 import {
@@ -30,7 +41,13 @@ const issuesOf = (errors: ReadonlyArray<unknown>) => errors.filter(isIssue);
 
 const invalid = (errors: ReadonlyArray<unknown>) => errors.length > 0 || undefined;
 
-export function NewInvitationForm({ onCreated }: { onCreated: (result: { listed: boolean }) => Promise<void> }) {
+export function NewInvitationForm({
+  onCreated,
+  onCancel,
+}: {
+  onCreated: (result: { listed: boolean }) => Promise<void>;
+  onCancel: () => void;
+}) {
   const labelId = useId();
   const [failed, setFailed] = useState(false);
   const [reused, setReused] = useState(false);
@@ -79,85 +96,101 @@ export function NewInvitationForm({ onCreated }: { onCreated: (result: { listed:
 
   return (
     <form
+      className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
       }}
     >
-      <FieldGroup>
-        <form.Field name="label">
-          {(field) => (
-            <Field data-invalid={invalid(field.state.meta.errors)}>
-              <FieldLabel htmlFor={labelId}>Label (only you see this)</FieldLabel>
-              <Input
-                id={labelId}
-                value={field.state.value}
-                onValueChange={field.handleChange}
-                onBlur={field.handleBlur}
-                aria-invalid={invalid(field.state.meta.errors)}
-                autoFocus
-              />
-              <FieldError errors={issuesOf(field.state.meta.errors)} />
-            </Field>
+      <div className="flex-1 overflow-y-auto px-6 pb-6">
+        <FieldGroup>
+          <form.Field name="label">
+            {(field) => (
+              <Field data-invalid={invalid(field.state.meta.errors)}>
+                <FieldLabel htmlFor={labelId}>Label</FieldLabel>
+                <FieldDescription>Only you see this.</FieldDescription>
+                <Input
+                  id={labelId}
+                  value={field.state.value}
+                  onValueChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                  aria-invalid={invalid(field.state.meta.errors)}
+                  autoFocus
+                />
+                <FieldError errors={issuesOf(field.state.meta.errors)} />
+              </Field>
+            )}
+          </form.Field>
+          <form.Field name="guests" mode="array">
+            {(guests) => (
+              <FieldSet>
+                <FieldLegend variant="label">Guests</FieldLegend>
+                {guests.state.value.map((_, index) => (
+                  <form.Field key={index} name={`guests[${index}]`}>
+                    {(field) => (
+                      <Field data-invalid={invalid(field.state.meta.errors)}>
+                        <InputGroup>
+                          <InputGroupInput
+                            aria-label={`Guest ${index + 1} name`}
+                            value={field.state.value}
+                            onValueChange={field.handleChange}
+                            onBlur={field.handleBlur}
+                            aria-invalid={invalid(field.state.meta.errors)}
+                          />
+                          {guests.state.value.length > 1 && (
+                            <InputGroupAddon align="inline-end">
+                              <InputGroupButton
+                                size="icon-xs"
+                                aria-label={`Remove Guest ${index + 1}`}
+                                onClick={() => guests.removeValue(index)}
+                              >
+                                <IconX />
+                              </InputGroupButton>
+                            </InputGroupAddon>
+                          )}
+                        </InputGroup>
+                        <FieldError errors={issuesOf(field.state.meta.errors)} />
+                      </Field>
+                    )}
+                  </form.Field>
+                ))}
+                <Button variant="outline" className="w-full border-dashed" onClick={() => guests.pushValue("")}>
+                  <IconPlus data-icon="inline-start" />
+                  Add Guest
+                </Button>
+                <FieldError errors={issuesOf(guests.state.meta.errors)} />
+              </FieldSet>
+            )}
+          </form.Field>
+          {reused && (
+            <p className="text-xs/relaxed text-muted-foreground">
+              This Invitation was already created with the earlier details.{" "}
+              <Link
+                to="/"
+                search={(prev) => ({ ...prev, new: undefined })}
+                replace
+                className="underline underline-offset-4"
+              >
+                See the Invitations
+              </Link>
+              .
+            </p>
           )}
-        </form.Field>
-        <form.Field name="guests" mode="array">
-          {(guests) => (
-            <FieldSet>
-              <FieldLegend>Guests</FieldLegend>
-              {guests.state.value.map((_, index) => (
-                <form.Field key={index} name={`guests[${index}]`}>
-                  {(field) => (
-                    <Field data-invalid={invalid(field.state.meta.errors)}>
-                      <div className="flex gap-2">
-                        <Input
-                          aria-label={`Guest ${index + 1} name`}
-                          value={field.state.value}
-                          onValueChange={field.handleChange}
-                          onBlur={field.handleBlur}
-                          aria-invalid={invalid(field.state.meta.errors)}
-                        />
-                        {guests.state.value.length > 1 && (
-                          <Button variant="outline" onClick={() => guests.removeValue(index)}>
-                            Remove
-                          </Button>
-                        )}
-                      </div>
-                      <FieldError errors={issuesOf(field.state.meta.errors)} />
-                    </Field>
-                  )}
-                </form.Field>
-              ))}
-              <Button variant="outline" className="self-start" onClick={() => guests.pushValue("")}>
-                Add Guest
-              </Button>
-              <FieldError errors={issuesOf(guests.state.meta.errors)} />
-            </FieldSet>
-          )}
-        </form.Field>
-        {reused && (
-          <p className="text-xs/relaxed text-muted-foreground">
-            This Invitation was already created with the earlier details.{" "}
-            <Link
-              to="/"
-              search={(prev) => ({ ...prev, new: undefined })}
-              replace
-              className="underline underline-offset-4"
-            >
-              See the Invitations
-            </Link>
-            .
-          </p>
-        )}
-        {failed && <FieldError>Couldn't create the Invitation. Try again.</FieldError>}
+          {failed && <FieldError>Couldn't create the Invitation. Try again.</FieldError>}
+        </FieldGroup>
+      </div>
+      <SheetFooter>
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
-            <Button type="submit" className="self-start" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Creating…" : "Create Invitation"}
             </Button>
           )}
         </form.Subscribe>
-      </FieldGroup>
+        <Button variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </SheetFooter>
     </form>
   );
 }

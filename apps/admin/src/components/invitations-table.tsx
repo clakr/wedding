@@ -1,4 +1,4 @@
-import { IconArrowDown, IconArrowUp, IconArrowsSort, IconDots } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconArrowsSort, IconCalendarCheck, IconDots, IconHash } from "@tabler/icons-react";
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -199,8 +199,14 @@ function RowActions({ entry, websiteUrl }: { entry: InvitationEntry; websiteUrl:
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => copy("rsvp")}>Copy RSVP link</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => copy("hashtag")}>Copy Hashtag link</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => copy("rsvp")}>
+              <IconCalendarCheck />
+              Copy RSVP link
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => copy("hashtag")}>
+              <IconHash />
+              Copy Hashtag link
+            </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>

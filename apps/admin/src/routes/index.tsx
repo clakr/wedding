@@ -115,6 +115,11 @@ function Invitations() {
     await router.invalidate();
   };
 
+  const dismissSheet = () => {
+    if (fromList) router.history.back();
+    else void navigate({ search: (prev) => ({ ...prev, new: undefined }), replace: true });
+  };
+
   return (
     <main className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
@@ -147,9 +152,7 @@ function Invitations() {
       <Sheet
         open={creating === true}
         onOpenChange={(open) => {
-          if (open) return;
-          if (fromList) router.history.back();
-          else void navigate({ search: (prev) => ({ ...prev, new: undefined }), replace: true });
+          if (!open) dismissSheet();
         }}
       >
         <SheetContent side="right">
@@ -157,9 +160,7 @@ function Invitations() {
             <SheetTitle>New Invitation</SheetTitle>
             <SheetDescription>Add the Guests who share one Invitation.</SheetDescription>
           </SheetHeader>
-          <div className="overflow-y-auto px-6 pb-6">
-            <NewInvitationForm onCreated={closeSheet} />
-          </div>
+          <NewInvitationForm onCreated={closeSheet} onCancel={dismissSheet} />
         </SheetContent>
       </Sheet>
     </main>
