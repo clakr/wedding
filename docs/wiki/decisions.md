@@ -14,6 +14,14 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-09 (admin Invitations table)
+
+- **The Invitations list is a TanStack Table v9 (user's request).** Search and sorting run in the browser through the table, and their state lives in the URL (`q`, `sort`; defaults left out). Columns are Label, Guests, Created and a row menu (assistant's proposal, accepted by the user). The default sort is newest first, and there's no pagination.
+- **Links are copied, not shown (user's request):** the row menu has "Copy RSVP link" and "Copy Hashtag link". If the clipboard fails, a prompt shows the link (assistant's judgment call).
+- **New Invitation is a sheet (user's request),** opened at `/?new=true`, with Create and Cancel stacked in the footer. The `/invitations/new` page is gone.
+- **The content is full width (user's request).**
+- **No Label rename or Invitation delete for now (user's choice).** Editing Guests stays in #8, and cancelling or reissuing a link stays in #6.
+
 ### 2026-12-09 (admin app shell)
 
 - **The admin uses an app shell with a sidebar (user's request),** after shadcn's `sidebar-07` block: the sidebar collapses to icons and has a rail. There's no sidebar header (user's choice). The footer has a menu with the signed-in email and Log out (user's choice). That block isn't published for the `ui-sdk-mira` style, so it was rebuilt from the `sidebar`, `dropdown-menu` and `avatar` components.
