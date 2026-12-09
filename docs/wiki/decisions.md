@@ -21,6 +21,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **New Invitation is a sheet (user's request),** opened at `/?new=true`, with Create and Cancel stacked in the footer. The `/invitations/new` page is gone.
 - **The content is full width (user's request).**
 - **No Label rename or Invitation delete for now (user's choice).** Editing Guests stays in #8, and cancelling or reissuing a link stays in #6.
+- **#5 deployed and closed.** The fictional test Invitation made while checking production stays there until a delete exists (user's choice). Removing it properly needs a `Domain.Rewrite`, because deleting only its D1 row would leave the events and the link.
 
 ### 2026-12-09 (admin app shell)
 
