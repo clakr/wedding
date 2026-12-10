@@ -1,6 +1,7 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as DomainCloudflare from "@alchemy.run/domain/Cloudflare";
 import Server from "@wedding/server/server";
+import { serverKeyEnv } from "@wedding/server/server-key";
 import * as Alchemy from "alchemy";
 import * as Output from "alchemy/Output";
 import { Stack as CurrentStack } from "alchemy/Stack";
@@ -79,6 +80,7 @@ export default Alchemy.Stack(
         : {}),
       env: {
         SERVER: server,
+        ...(yield* serverKeyEnv),
         WEBSITE_URL: isProd
           ? `https://${WEBSITE_DOMAIN}`
           : Output.map(website.url, (url) => url ?? ""),

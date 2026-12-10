@@ -1,5 +1,5 @@
 import start from "@tanstack/react-start/server-entry";
-import { COUPLE_EMAIL_HEADER } from "@wedding/domain/couple.middleware";
+import { COUPLE_EMAIL_HEADER, SERVER_KEY_ENV, SERVER_KEY_HEADER } from "@wedding/domain/couple.middleware";
 import { authenticate, IDENTITY_HEADER, type AccessEnv } from "./access";
 
 interface Fetcher {
@@ -9,6 +9,7 @@ interface Fetcher {
 interface Env extends AccessEnv {
   ASSETS?: Fetcher;
   SERVER: Fetcher;
+  [SERVER_KEY_ENV]?: string;
 }
 
 export default {
@@ -22,6 +23,9 @@ export default {
     if (pathname.startsWith("/api/")) {
       const headers = new Headers(request.headers);
       headers.set(COUPLE_EMAIL_HEADER, email);
+      const serverKey = env[SERVER_KEY_ENV];
+      if (!serverKey) return new Response("Server key missing", { status: 500 });
+      headers.set(SERVER_KEY_HEADER, serverKey);
       return env.SERVER.fetch(new Request(request, { headers }));
     }
 

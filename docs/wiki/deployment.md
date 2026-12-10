@@ -60,6 +60,7 @@ Related: [decisions](decisions.md), [Alchemy research](research-alchemy.md).
 
 - `packages/server/src/server.ts` is an Effect-style `Cloudflare.Worker`. It hosts the `Wedding` model on Durable Objects (one class, `Wedding.Domain`) and serves `AdminApi` under `/api/`. It has `workersDev: false` and no domain. Its only way in is the admin's `SERVER` service binding.
 - The admin Worker forwards `/api/*` to `SERVER` after its Access check. It sets the `x-wedding-couple-email` header, always overwriting it; the server rejects calls without it.
+  - Since 2026-12-10 the admin also overwrites `x-wedding-server-key` with `SERVER_KEY`, a `Random("ServerKey")` secret bound only to the server and the admin (`packages/server/src/server-key.ts`). Without the matching key, the server answers `/api/*` with an `Unauthorized` error in the RPC response. The website doesn't get it.
 - The stack registers `DomainCloudflare.providers()` next to `Cloudflare.providers()`. Without it, the deploy fails with no provider for `Cloudflare.Domain.Backfill`.
 - D1 (`packages/server/src/database.ts`) gets its migrations from `packages/server/migrations`, resolved from the repo root where `alchemy` runs. Only the server binds it.
 - **Gotcha:** an applied migration file must never be edited. Alchemy fails on a rewritten history. For a dev-only reset, `alchemy state rm wedding/dev_<user>/Database` recreates the local database on the next `pnpm dev`. Never do that on `prod`.

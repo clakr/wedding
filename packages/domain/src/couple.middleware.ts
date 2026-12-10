@@ -8,6 +8,10 @@ import { CurrentCouple } from "./current-couple.context.ts";
  */
 export const COUPLE_EMAIL_HEADER = "x-wedding-couple-email";
 
+export const SERVER_KEY_HEADER = "x-wedding-server-key";
+
+export const SERVER_KEY_ENV = "SERVER_KEY";
+
 /** The request didn't come through the admin's Access check. */
 export class Unauthorized extends Schema.TaggedError<Unauthorized>()(
   "Unauthorized",

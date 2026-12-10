@@ -8,9 +8,10 @@ import * as Effect from "effect/Effect";
 import { HttpServerRequest } from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as Layer from "effect/Layer";
-import { CoupleAccessLive } from "./couple-access.ts";
+import { CoupleAccessLive, ServerKey } from "./couple-access.ts";
 import { makeD1InvitationDirectoryStore } from "./d1-invitation-directory-store.ts";
 import { Database } from "./database.ts";
+import { serverKeyEnv } from "./server-key.ts";
 
 const D1InvitationDirectoryStoreLive = Layer.effect(
   InvitationDirectoryStore,
@@ -22,6 +23,7 @@ const D1InvitationDirectoryStoreLive = Layer.effect(
 
 /** One Layer: the middleware, the hosted model, and every adapter it needs. */
 const WeddingLive = CoupleAccessLive.pipe(
+  Layer.provide(ServerKey.fromEnv),
   Layer.provideMerge(Wedding.layer(WeddingHandlers)),
   Layer.provideMerge(D1InvitationDirectoryStoreLive),
   Layer.provide(Layer.mergeAll(DomainCloudflare.layerDurableObjects(), Cloudflare.D1.QueryDatabaseBinding)),
@@ -29,7 +31,14 @@ const WeddingLive = CoupleAccessLive.pipe(
 
 export default class Server extends Cloudflare.Worker<Server>()(
   "Server",
-  { main: import.meta.url, workersDev: false, observability: { enabled: true } },
+  Effect.gen(function* () {
+    return {
+      main: import.meta.url,
+      workersDev: false,
+      observability: { enabled: true },
+      env: yield* serverKeyEnv,
+    };
+  }),
   Effect.gen(function* () {
     const adminApi = yield* AdminApi;
     const guestApi = yield* GuestApi;
