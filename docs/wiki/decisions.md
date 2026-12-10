@@ -14,6 +14,13 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-10 (functionality first)
+
+- **Functionality comes first, aesthetics later (user's choice).** This supersedes the 2026-12-05 "aesthetic phase comes before picking features" for phase 1. Pages are built unstyled until #11.
+- **A second #11 round was rejected (user's choice).** It had three home page layouts on a website-only Moss & Merlot theme. Everything was reverted and nothing was committed.
+- **#11 moves to the end of phase 1.** Nothing waits on it now, so #12 and #6 no longer list it as a blocker. When #11 is picked up, it restyles every page built before it, and the couple's direction comes first.
+- **No design skills installed for now (user's choice).** frontend-design, design-taste-frontend, impeccable and web-design-guidelines were tried and removed. Impeccable's engine turns telemetry on by default (`~/.impeccable/config.json`). The assistant set it to `false` (judgment call).
+
 ### 2026-12-09 (admin Invitations table)
 
 - **The Invitations list is a TanStack Table v9 (user's request).** Search and sorting run in the browser through the table, and their state lives in the URL (`q`, `sort`; defaults left out). Columns are Label, Guests, Created and a row menu (assistant's proposal, accepted by the user). The default sort is newest first, and there's no pagination.
