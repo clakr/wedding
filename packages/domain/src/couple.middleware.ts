@@ -12,6 +12,8 @@ export const SERVER_KEY_HEADER = "x-wedding-server-key";
 
 export const SERVER_KEY_ENV = "SERVER_KEY";
 
+export const holdsServerKey = (env: object) => SERVER_KEY_ENV in env;
+
 /** The request didn't come through the admin's Access check. */
 export class Unauthorized extends Schema.TaggedError<Unauthorized>()(
   "Unauthorized",
