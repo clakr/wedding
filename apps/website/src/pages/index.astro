@@ -1,9 +1,11 @@
 ---
-import Counter from "../components/counter";
+import CeremonyCountdown from "../components/ceremony-countdown";
 import Layout from "../layouts/layout.astro";
 ---
 
 <Layout title="Wedding">
-  <h1>Wedding</h1>
-  <Counter client:load />
+  <h1>Clark &amp; Kim</h1>
+  <p>Thursday, July 15, 2027</p>
+  <p>Lakehall, Sta. Elena, Laguna</p>
+  <CeremonyCountdown client:load />
 </Layout>
