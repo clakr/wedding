@@ -14,6 +14,18 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-10 (ticket flow and #6)
+
+- **Ticket flow (user's rules, first written down here):** TDD at the agreed seam, then typecheck, then the two-axis code review (Standards and Spec), then a `/no-comments` pass (Comment Sicko) on the ticket's diff, then commit. Deploying and closing a ticket need the user's go-ahead.
+- **The ticket ends with a `/how` walkthrough, not a summary (user's request).** After implementing, an explore subagent writes an architectural explanation of what the ticket built, and the assistant presents it.
+- **#6 choices (user's):** the website reaches the server through its own `SERVER` binding and a Guest Api on `/guest/*`, reading the D1 directory. Cancel and Reissue sit in the admin row menu, each behind a confirmation dialog, and Reissue is allowed at any time. "Not you?" is a note with the contact placeholder plus a button that forgets the device.
+- **#6 choices (assistant's judgment calls):**
+  - A bad code on `/rsvp/<code>` leaves an existing cookie alone, because it says nothing about the cookie. A dead cookie on `/rsvp` is cleared.
+  - When D1 is down, guest pages return 503 and keep the cookie.
+  - Cancelling an already-cancelled link is a no-op.
+- **Cancelled link shape (user's choice):** the directory row and the admin use `Active { code } | Cancelled`. The Invitation aggregate keeps `code: null`, because its snapshots are persisted with that schema and changing it would need a migration of stored state.
+- **Server hardening (user approved; mechanism is the assistant's call):** #6 made the website a second caller of the server, and the server trusted the couple header from anyone. The server now requires an admin-only secret on `/api/*`. The assistant missed this when #6 added the binding. From now on, the server's trust rule is rechecked whenever a new caller is added.
+
 ### 2026-12-10 (functionality first)
 
 - **Functionality comes first, aesthetics later (user's choice).** This supersedes the 2026-12-05 "aesthetic phase comes before picking features" for phase 1. Pages are built unstyled until #11.
