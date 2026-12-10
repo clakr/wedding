@@ -20,6 +20,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **A second #11 round was rejected (user's choice).** It had three home page layouts on a website-only Moss & Merlot theme. Everything was reverted and nothing was committed.
 - **#11 moves to the end of phase 1.** Nothing waits on it now, so #12 and #6 no longer list it as a blocker. When #11 is picked up, it restyles every page built before it, and the couple's direction comes first.
 - **No design skills installed for now (user's choice).** frontend-design, design-taste-frontend, impeccable and web-design-guidelines were tried and removed. Impeccable's engine turns telemetry on by default (`~/.impeccable/config.json`). The assistant set it to `false` (judgment call).
+- **#12 deployed and closed.** The home page shows the names, date, venue and an unstyled countdown. It says "today" from 00:00 PHT on July 15 and "Just married" from 15:00 PHT (assistant's wording, apart from "Just married", which the ticket gave).
 
 ### 2026-12-09 (admin Invitations table)
 
