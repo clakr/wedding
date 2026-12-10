@@ -62,6 +62,7 @@ export default Alchemy.Stack(
     const website = yield* Cloudflare.Website.Astro("Website", {
       rootDir: fileURLToPath(new URL("./apps/website", import.meta.url)),
       ...(isProd ? { name: "wedding-website", domain: WEBSITE_DOMAIN } : {}),
+      env: { SERVER: server },
       workersDev: false,
       sessionKVBindingName: false,
       observability: { enabled: true },

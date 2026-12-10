@@ -16,6 +16,18 @@ _Avoid_: household, party, group, invite code
 The private web address the couple sends for one Invitation; opening it lets that Invitation's Guests RSVP and take part in the Hashtag.
 _Avoid_: signed link, token, invite code, magic link
 
+**Cancel** (a Personal link):
+What the couple does so an Invitation's Personal link opens nothing, even on devices that already opened it. The Invitation stays; it has no link until it is reissued.
+_Avoid_: revoke, disable, delete link
+
+**Reissue** (a Personal link):
+What the couple does to give an Invitation a new Personal link, cancelled or not. Every older link stops working, at the latest by the time admin shows the change, and codes are never used again.
+_Avoid_: regenerate, reset, rotate
+
+**Invitation cookie**:
+What a device keeps after opening a Personal link, so `/rsvp` and `/hashtag` know the Invitation without the code in the address. It holds the current code and is checked on every request, so a cancelled or reissued link stops working on that device too.
+_Avoid_: session, login, token
+
 **Guest**:
 A named person on an Invitation.
 _Avoid_: attendee, invitee, user

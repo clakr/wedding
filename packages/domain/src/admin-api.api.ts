@@ -5,7 +5,7 @@ export class AdminApi extends Domain.Api(
   "AdminApi",
   {
     model: Wedding,
-    commands: ["CreateInvitation"],
+    commands: ["CreateInvitation", "CancelPersonalLink", "ReissuePersonalLink"],
     views: [],
     streams: [],
     queries: ["Invitations"],

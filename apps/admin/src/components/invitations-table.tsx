@@ -1,4 +1,13 @@
-import { IconArrowDown, IconArrowUp, IconArrowsSort, IconCalendarCheck, IconDots, IconHash } from "@tabler/icons-react";
+import {
+  IconArrowDown,
+  IconArrowUp,
+  IconArrowsSort,
+  IconCalendarCheck,
+  IconDots,
+  IconHash,
+  IconLinkOff,
+  IconRefresh,
+} from "@tabler/icons-react";
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -20,12 +29,14 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@wedding/ui/components/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@wedding/ui/components/table";
 import * as DateTime from "effect/DateTime";
 import { useMemo, useRef, useState } from "react";
-import type { listInvitations } from "../admin-api";
+import type { LinkChanged, listInvitations } from "../admin-api";
+import { CancelLinkDialog, ReissueLinkDialog } from "./personal-link-dialogs";
 
 type InvitationEntry = Awaited<ReturnType<typeof listInvitations>>[number];
 
@@ -38,7 +49,7 @@ const features = tableFeatures({
   globalFilteringFeature,
   sortedRowModel: createSortedRowModel(),
   filteredRowModel: createFilteredRowModel(),
-  tableMeta: metaHelper<{ websiteUrl: string }>(),
+  tableMeta: metaHelper<{ websiteUrl: string; onLinkChanged: () => Promise<void> }>(),
 });
 
 /** The global filter runs once per row (via the label column) and searches the label and every Guest name. */
@@ -74,7 +85,11 @@ const columns = helper.columns([
     header: () => <span className="sr-only">Actions</span>,
     enableSorting: false,
     cell: ({ row, table }) => (
-      <RowActions entry={row.original} websiteUrl={table.options.meta?.websiteUrl ?? ""} />
+      <RowActions
+        entry={row.original}
+        websiteUrl={table.options.meta?.websiteUrl ?? ""}
+        onLinkChanged={table.options.meta?.onLinkChanged ?? (() => Promise.resolve())}
+      />
     ),
   }),
 ]);
@@ -94,15 +109,17 @@ export function InvitationsTable({
   sorting,
   onSortingChange,
   websiteUrl,
+  onLinkChanged,
 }: {
   invitations: ReadonlyArray<InvitationEntry>;
   query: string;
   sorting: SortingState;
   onSortingChange: (updater: Updater<SortingState>) => void;
   websiteUrl: string;
+  onLinkChanged: () => Promise<void>;
 }) {
   const data = useMemo(() => [...invitations], [invitations]);
-  const meta = useMemo(() => ({ websiteUrl }), [websiteUrl]);
+  const meta = useMemo(() => ({ websiteUrl, onLinkChanged }), [websiteUrl, onLinkChanged]);
   const table = useTable({
     features,
     columns,
@@ -170,46 +187,98 @@ export function InvitationsTable({
   );
 }
 
-function RowActions({ entry, websiteUrl }: { entry: InvitationEntry; websiteUrl: string }) {
-  const [status, setStatus] = useState<"copied" | "failed" | undefined>(undefined);
+type RowStatus = "copied" | "failed" | "pending";
+
+const statusText: Record<RowStatus, string> = {
+  copied: "Copied",
+  failed: "Couldn't copy",
+  pending: "Changed; it may take a moment to show",
+};
+
+function RowActions({
+  entry,
+  websiteUrl,
+  onLinkChanged,
+}: {
+  entry: InvitationEntry;
+  websiteUrl: string;
+  onLinkChanged: () => Promise<void>;
+}) {
+  const { code } = entry;
+  const [status, setStatus] = useState<RowStatus | undefined>(undefined);
+  const [dialog, setDialog] = useState<"cancel" | "reissue" | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const copy = async (path: "rsvp" | "hashtag") => {
-    const url = new URL(`/${path}/${entry.code}`, websiteUrl).href;
-    let result: "copied" | "failed" = "copied";
+  const show = (next: RowStatus, ms: number) => {
+    setStatus(next);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStatus(undefined), ms);
+  };
+
+  const copy = async (current: string, path: "rsvp" | "hashtag") => {
+    const url = new URL(`/${path}/${current}`, websiteUrl).href;
     try {
       await navigator.clipboard.writeText(url);
+      show("copied", 2000);
     } catch {
-      result = "failed";
       window.prompt("Copy the link:", url);
+      show("failed", 2000);
     }
-    setStatus(result);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setStatus(undefined), 2000);
   };
+
+  const changed = async ({ listed }: LinkChanged) => {
+    if (!listed) show("pending", 5000);
+    await onLinkChanged();
+  };
+
+  const dialogProps = (kind: "cancel" | "reissue") => ({
+    entry,
+    open: dialog === kind,
+    onOpenChange: (open: boolean) => setDialog(open ? kind : undefined),
+    onChanged: changed,
+  });
 
   return (
     <div className="flex items-center justify-end gap-2">
       <span role="status" className="text-xs text-muted-foreground">
-        {status === "copied" ? "Copied" : status === "failed" ? "Couldn't copy" : ""}
+        {status === undefined ? (code === null ? "Link cancelled" : "") : statusText[status]}
       </span>
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${entry.label}`} />}>
           <IconDots />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
+          {code !== null && (
+            <>
+              <DropdownMenuGroup>
+                <DropdownMenuItem onSelect={() => copy(code, "rsvp")}>
+                  <IconCalendarCheck />
+                  Copy RSVP link
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => copy(code, "hashtag")}>
+                  <IconHash />
+                  Copy Hashtag link
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+            </>
+          )}
           <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => copy("rsvp")}>
-              <IconCalendarCheck />
-              Copy RSVP link
+            <DropdownMenuItem onSelect={() => setDialog("reissue")}>
+              <IconRefresh />
+              Reissue link
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => copy("hashtag")}>
-              <IconHash />
-              Copy Hashtag link
-            </DropdownMenuItem>
+            {code !== null && (
+              <DropdownMenuItem variant="destructive" onSelect={() => setDialog("cancel")}>
+                <IconLinkOff />
+                Cancel link
+              </DropdownMenuItem>
+            )}
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
+      <ReissueLinkDialog {...dialogProps("reissue")} />
+      <CancelLinkDialog {...dialogProps("cancel")} />
     </div>
   );
 }

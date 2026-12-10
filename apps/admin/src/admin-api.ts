@@ -70,6 +70,18 @@ export interface NewInvitation extends NewInvitationIdentity {
   readonly guests: typeof InvitationGuests.Type;
 }
 
+type AdminClient = typeof AdminApi.Client.Service;
+
+/** Waits until the Invitations list shows a committed change. A wait that fails only means it may show later. */
+const listedAfter = (
+  api: AdminClient,
+  commits: NonNullable<Parameters<AdminClient["Invitations"]>[1]>["atLeast"],
+) =>
+  api.Invitations({}, { atLeast: commits }).pipe(
+    Effect.as({ listed: true }),
+    Effect.catch(() => Effect.succeed({ listed: false })),
+  );
+
 export interface CreatedInvitation {
   /** Whether the Invitations list already showed it when the command answered. */
   readonly listed: boolean;
@@ -88,10 +100,53 @@ export const createInvitation = (input: NewInvitation): Promise<CreatedInvitatio
         },
         { commandId: input.commandId },
       );
-      // The command is committed: a wait that fails only means the row may arrive later.
-      return yield* api.Invitations({}, { atLeast: receipt.commits }).pipe(
-        Effect.as({ listed: true }),
-        Effect.catch(() => Effect.succeed({ listed: false })),
+      return yield* listedAfter(api, receipt.commits);
+    }),
+  );
+
+export interface PersonalLinkChange {
+  readonly invitationId: typeof InvitationId.Type;
+  readonly commandId: string;
+}
+
+export interface LinkChanged {
+  /** Whether the Invitations list already showed the change when the command answered. */
+  readonly listed: boolean;
+}
+
+export const cancelPersonalLink = (input: PersonalLinkChange): Promise<LinkChanged> =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      const receipt = yield* api.CancelPersonalLink(
+        { invitationId: input.invitationId },
+        { commandId: input.commandId },
       );
+      return yield* listedAfter(api, receipt.commits);
+    }),
+  );
+
+export interface Reissue extends PersonalLinkChange {
+  readonly code: PersonalLinkCode;
+}
+
+/** A new Personal link code and idempotency key, made once per reissue so retries keep them. */
+export const newReissue = (invitationId: typeof InvitationId.Type): Promise<Reissue> =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const random = yield* SecureRandom.SecureRandom;
+      return { invitationId, code: yield* newPersonalLinkCode, commandId: yield* random.uuidV4() };
+    }),
+  );
+
+export const reissuePersonalLink = (input: Reissue): Promise<LinkChanged> =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      const receipt = yield* api.ReissuePersonalLink(
+        { invitationId: input.invitationId, code: input.code },
+        { commandId: input.commandId },
+      );
+      return yield* listedAfter(api, receipt.commits);
     }),
   );

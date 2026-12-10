@@ -16,3 +16,4 @@ We already depend on Alchemy for infrastructure, so the user chose to use its do
 - Events are kept for good unless rewritten. Guest names are recorded in them, so erasing data after the wedding needs a `Domain.Rewrite` or deleting the instances.
 - The domain's tests are stories run in memory. Only the D1 adapters are tested against local D1.
 - The server trusts its only caller: the admin Worker verifies the Cloudflare Access token on every request and passes the couple's email in a header it always overwrites. The server is reachable only through the admin's service binding (no domain, `workers.dev` off).
+  - Since ticket #6 (2026-12-10), the website also has a service binding. It calls only `/guest/*`, the Guest Api, which has no couple middleware and serves one query: which Invitation a Personal link code opens. The admin forwards only `/api/*`, so neither caller reaches the other's Api.

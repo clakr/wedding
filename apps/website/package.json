@@ -7,11 +7,13 @@
     "check": "astro check"
   },
   "dependencies": {
+    "@alchemy.run/domain": "catalog:",
     "@astrojs/react": "^7.1.9",
     "@tailwindcss/vite": "catalog:",
     "@wedding/domain": "workspace:*",
     "@wedding/ui": "workspace:*",
     "astro": "^7.4.14",
+    "effect": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tailwindcss": "catalog:"

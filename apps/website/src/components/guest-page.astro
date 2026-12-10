@@ -1,0 +1,52 @@
+---
+import Layout from "../layouts/layout.astro";
+import { CONTACT_PLACEHOLDER } from "../lib/contact.ts";
+import type { GuestPath, GuestView } from "../lib/guest-visit.ts";
+import { guestNames } from "../lib/personal-link.ts";
+
+interface Props {
+  title: string;
+  path: GuestPath;
+  view: GuestView;
+}
+
+const { title, path, view } = Astro.props;
+---
+
+<Layout title={title} noindex>
+  {
+    view._tag === "Greeting" && (
+      <main>
+        <h1>Hi, {guestNames(view.guests)}</h1>
+        <section aria-labelledby="not-you">
+          <h2 id="not-you">Not you?</h2>
+          <p>
+            This page is for the Guests named above. If that isn't you, please let us know:{" "}
+            {CONTACT_PLACEHOLDER}
+          </p>
+          <form method="post" action="/forget">
+            <input type="hidden" name="from" value={path} />
+            <button type="submit">Forget this device</button>
+          </form>
+        </section>
+      </main>
+    )
+  }
+  {
+    view._tag === "UsePersonalLink" && (
+      <main>
+        <h1>Please use your Personal link</h1>
+        <p>Open this page with the personal link we sent you with your invitation.</p>
+        <p>Can't find it? Contact us: {CONTACT_PLACEHOLDER}</p>
+      </main>
+    )
+  }
+  {
+    view._tag === "Unavailable" && (
+      <main>
+        <h1>Something went wrong</h1>
+        <p>We couldn't open this page just now. Please try again in a moment.</p>
+      </main>
+    )
+  }
+</Layout>

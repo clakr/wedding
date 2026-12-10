@@ -3,7 +3,10 @@ import {
   InvitationDirectoryUnavailable,
   InvitationRow,
 } from "@wedding/domain/invitation/invitation-directory-store";
+import type { InvitationId } from "@wedding/domain/invitation/invitation.id";
+import type { PersonalLinkCode } from "@wedding/domain/personal-link/personal-link-code";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 /** A row of the `invitation_directory` table, as D1 stores it. */
@@ -29,6 +32,12 @@ const selectAll = `SELECT invitation_id, label, guests, code, created_at
 FROM invitation_directory
 ORDER BY created_at DESC, invitation_id`;
 
+const updateCode = `UPDATE invitation_directory SET code = ? WHERE invitation_id = ?`;
+
+const selectByCode = `SELECT invitation_id, label, guests, code, created_at
+FROM invitation_directory
+WHERE code = ?`;
+
 /** The Invitation directory kept in D1, given how to reach the database. */
 export const makeD1InvitationDirectoryStore = <R>(database: Effect.Effect<D1Database, never, R>) => ({
   put: Effect.fnUntraced(function* (rows: ReadonlyArray<InvitationRow>) {
@@ -44,6 +53,24 @@ export const makeD1InvitationDirectoryStore = <R>(database: Effect.Effect<D1Data
       try: () => db.batch(statements),
       catch: () => new InvitationDirectoryUnavailable(),
     });
+  }),
+  setCode: Effect.fnUntraced(function* (invitationId: InvitationId, code: PersonalLinkCode | null) {
+    const db = yield* database;
+    yield* Effect.tryPromise({
+      try: () => db.prepare(updateCode).bind(code, invitationId).run(),
+      catch: () => new InvitationDirectoryUnavailable(),
+    });
+  }),
+  findByCode: Effect.fnUntraced(function* (code: PersonalLinkCode) {
+    const db = yield* database;
+    const result = yield* Effect.tryPromise({
+      try: () => db.prepare(selectByCode).bind(code).first(),
+      catch: () => new InvitationDirectoryUnavailable(),
+    });
+    if (result === null) return Option.none();
+    return Option.some(
+      yield* decodeStored(result).pipe(Effect.mapError(() => new InvitationDirectoryUnavailable())),
+    );
   }),
   list: Effect.gen(function* () {
     const db = yield* database;

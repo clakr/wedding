@@ -1,0 +1,9 @@
+---
+import GuestPage from "../../components/guest-page.astro";
+import { openFromLink } from "../../lib/guest-visit.ts";
+
+const view = await openFromLink(Astro, "/rsvp");
+if (view instanceof Response) return view;
+---
+
+<GuestPage title="RSVP" path="/rsvp" view={view} />

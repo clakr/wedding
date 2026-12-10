@@ -1,0 +1,9 @@
+---
+import GuestPage from "../../components/guest-page.astro";
+import { openFromLink } from "../../lib/guest-visit.ts";
+
+const view = await openFromLink(Astro, "/hashtag");
+if (view instanceof Response) return view;
+---
+
+<GuestPage title="Hashtag" path="/hashtag" view={view} />

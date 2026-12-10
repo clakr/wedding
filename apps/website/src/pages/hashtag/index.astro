@@ -1,0 +1,8 @@
+---
+import GuestPage from "../../components/guest-page.astro";
+import { openFromCookie } from "../../lib/guest-visit.ts";
+
+const view = await openFromCookie(Astro);
+---
+
+<GuestPage title="Hashtag" path="/hashtag" view={view} />

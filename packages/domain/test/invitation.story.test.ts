@@ -240,7 +240,9 @@ it.describe("Invitations", () => {
         Layer.provide(
           Layer.succeed(InvitationDirectoryStore, {
             put: () => Effect.void,
+            setCode: () => Effect.void,
             list: Effect.fail(new InvitationDirectoryUnavailable()),
+            findByCode: () => Effect.fail(new InvitationDirectoryUnavailable()),
           }),
         ),
       ),

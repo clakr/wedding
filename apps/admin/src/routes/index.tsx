@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaGetter from "effect/SchemaGetter";
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { listInvitations } from "../admin-api";
 import { InvitationsTable } from "../components/invitations-table";
 import { NewInvitationForm } from "../components/new-invitation-form";
@@ -115,6 +115,8 @@ function Invitations() {
     await router.invalidate();
   };
 
+  const refresh = useCallback(() => router.invalidate(), [router]);
+
   const dismissSheet = () => {
     if (fromList) router.history.back();
     else void navigate({ search: (prev) => ({ ...prev, new: undefined }), replace: true });
@@ -148,6 +150,7 @@ function Invitations() {
         sorting={toSorting(sort)}
         onSortingChange={changeSorting}
         websiteUrl={websiteUrl}
+        onLinkChanged={refresh}
       />
       <Sheet
         open={creating === true}
