@@ -2,7 +2,6 @@ import { defineMiddleware } from "astro:middleware";
 
 const GUEST_PATH = /^\/(rsvp|hashtag)(\/|$)|^\/forget$/;
 
-/** Guest pages are private: not indexed, never cached, and their address never sent to other sites. */
 const GUEST_HEADERS = {
   "X-Robots-Tag": "noindex",
   "Referrer-Policy": "no-referrer",

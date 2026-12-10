@@ -63,7 +63,7 @@ it.describe("CreateInvitation", () => {
           invitationId: santos.id,
           label: "The Santos family",
           guests: ["Maria Santos", "Jose Santos"],
-          code: santosCode,
+          link: { _tag: "Active", code: santosCode },
           createdAt: DateTime.makeUnsafe("2027-01-10T04:00:00Z"),
         },
       ]),
@@ -240,7 +240,7 @@ it.describe("Invitations", () => {
         Layer.provide(
           Layer.succeed(InvitationDirectoryStore, {
             put: () => Effect.void,
-            setCode: () => Effect.void,
+            setLink: () => Effect.void,
             list: Effect.fail(new InvitationDirectoryUnavailable()),
             findByCode: () => Effect.fail(new InvitationDirectoryUnavailable()),
           }),

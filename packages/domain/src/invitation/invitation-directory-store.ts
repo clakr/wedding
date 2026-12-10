@@ -10,12 +10,17 @@ import { GuestName } from "./guest.ts";
 import { InvitationId } from "./invitation.id.ts";
 import { InvitationLabel } from "./invitation-label.ts";
 
+export const DirectoryLink = Schema.Union([
+  Schema.TaggedStruct("Active", { code: PersonalLinkCode }),
+  Schema.TaggedStruct("Cancelled", {}),
+]);
+export type DirectoryLink = typeof DirectoryLink.Type;
+
 export const InvitationRow = Schema.Struct({
   invitationId: InvitationId,
   label: InvitationLabel,
   guests: Schema.Array(GuestName),
-  /** The code that opens it now, or `null` once its link is cancelled. */
-  code: Schema.NullOr(PersonalLinkCode),
+  link: DirectoryLink,
   createdAt: Schema.DateTimeUtc,
 });
 export type InvitationRow = typeof InvitationRow.Type;
@@ -34,10 +39,9 @@ export class InvitationDirectoryStore extends Context.Service<
     readonly put: (
       rows: ReadonlyArray<InvitationRow>,
     ) => Effect.Effect<void, InvitationDirectoryUnavailable, RuntimeContext>;
-    /** Set the code that opens an Invitation now, or `null` when its link is cancelled. */
-    readonly setCode: (
+    readonly setLink: (
       invitationId: InvitationId,
-      code: PersonalLinkCode | null,
+      link: DirectoryLink,
     ) => Effect.Effect<void, InvitationDirectoryUnavailable, RuntimeContext>;
     /** Every Invitation, newest first. */
     readonly list: Effect.Effect<
@@ -45,7 +49,6 @@ export class InvitationDirectoryStore extends Context.Service<
       InvitationDirectoryUnavailable,
       RuntimeContext
     >;
-    /** The Invitation whose current Personal link code this is. */
     readonly findByCode: (
       code: PersonalLinkCode,
     ) => Effect.Effect<Option.Option<InvitationRow>, InvitationDirectoryUnavailable, RuntimeContext>;
@@ -66,11 +69,11 @@ export const MemoryInvitationDirectoryStore = Layer.effect(
           }
           return next;
         }),
-      setCode: (invitationId, code) =>
+      setLink: (invitationId, link) =>
         Ref.update(rows, (current) => {
           const row = current.get(invitationId);
           if (row === undefined) return current;
-          return new Map(current).set(invitationId, { ...row, code });
+          return new Map(current).set(invitationId, { ...row, link });
         }),
       list: Ref.get(rows).pipe(
         Effect.map((current) =>
@@ -81,7 +84,7 @@ export const MemoryInvitationDirectoryStore = Layer.effect(
       ),
       findByCode: (code) =>
         Ref.get(rows).pipe(
-          Effect.map((current) => Option.fromNullishOr([...current.values()].find((row) => row.code === code))),
+          Effect.map((current) => Option.fromNullishOr([...current.values()].find((row) => row.link._tag === "Active" && row.link.code === code))),
         ),
     };
   }),

@@ -18,7 +18,6 @@ export class InvitationDirectory extends Domain.Projection(
 export const InvitationDirectoryLive = InvitationDirectory.toLayer(
   Effect.gen(function* () {
     const store = yield* InvitationDirectoryStore;
-    // In order, one event at a time: a batch can create an Invitation and then change its code.
     return Effect.fnUntraced(function* (batch) {
       yield* Effect.forEach(
         batch,
@@ -30,14 +29,14 @@ export const InvitationDirectoryLive = InvitationDirectory.toLayer(
                   invitationId: key.id,
                   label: event.label,
                   guests: event.guests.map((guest) => guest.name),
-                  code: event.code,
+                  link: { _tag: "Active", code: event.code },
                   createdAt: envelope.at,
                 },
               ]);
             case "PersonalLinkCancelled":
-              return store.setCode(key.id, null);
+              return store.setLink(key.id, { _tag: "Cancelled" });
             case "PersonalLinkReissued":
-              return store.setCode(key.id, event.code);
+              return store.setLink(key.id, { _tag: "Active", code: event.code });
           }
         },
         { discard: true },

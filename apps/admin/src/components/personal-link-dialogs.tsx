@@ -19,7 +19,6 @@ import {
   reissuePersonalLink,
   type LinkChanged,
   type listInvitations,
-  type Reissue,
 } from "../admin-api";
 
 type InvitationEntry = Awaited<ReturnType<typeof listInvitations>>[number];
@@ -93,11 +92,23 @@ function ConfirmLinkChange({
   );
 }
 
+function useOncePerConfirmation<T>(make: () => Promise<T>) {
+  const pending = useRef<Promise<T> | undefined>(undefined);
+  const forget = () => {
+    pending.current = undefined;
+  };
+  const get = () =>
+    (pending.current ??= make().catch((error: unknown) => {
+      forget();
+      throw error;
+    }));
+  return { get, forget };
+}
+
 export function CancelLinkDialog({ entry, open, onOpenChange, onChanged }: LinkDialogProps) {
-  // One commandId per confirmation, so a retry after a lost answer isn't sent twice.
-  const commandId = useRef<Promise<string> | undefined>(undefined);
+  const commandId = useOncePerConfirmation(newCommandId);
   const close = (next: boolean) => {
-    if (!next) commandId.current = undefined;
+    if (!next) commandId.forget();
     onOpenChange(next);
   };
 
@@ -108,7 +119,7 @@ export function CancelLinkDialog({ entry, open, onOpenChange, onChanged }: LinkD
       title="Cancel this link?"
       description={
         <>
-          The RSVP and Hashtag links for {entry.label} stop working at once, even on devices that
+          The RSVP and Hashtag links for {entry.label} stop working, even on devices that
           already opened them. You can reissue a new link later.
         </>
       }
@@ -117,13 +128,9 @@ export function CancelLinkDialog({ entry, open, onOpenChange, onChanged }: LinkD
       pending="Cancelling…"
       failure="Couldn't cancel the link. Try again."
       run={async () => {
-        commandId.current ??= newCommandId().catch((error: unknown) => {
-          commandId.current = undefined;
-          throw error;
-        });
         const result = await cancelPersonalLink({
           invitationId: entry.invitationId,
-          commandId: await commandId.current,
+          commandId: await commandId.get(),
         });
         close(false);
         await onChanged(result);
@@ -133,10 +140,9 @@ export function CancelLinkDialog({ entry, open, onOpenChange, onChanged }: LinkD
 }
 
 export function ReissueLinkDialog({ entry, open, onOpenChange, onChanged }: LinkDialogProps) {
-  // The new code and commandId are made once per confirmation, so a retry keeps them.
-  const attempt = useRef<Promise<Reissue> | undefined>(undefined);
+  const attempt = useOncePerConfirmation(() => newReissue(entry.invitationId));
   const close = (next: boolean) => {
-    if (!next) attempt.current = undefined;
+    if (!next) attempt.forget();
     onOpenChange(next);
   };
 
@@ -146,12 +152,12 @@ export function ReissueLinkDialog({ entry, open, onOpenChange, onChanged }: Link
       onOpenChange={close}
       title="Reissue this link?"
       description={
-        entry.code === null ? (
+        entry.link._tag === "Cancelled" ? (
           <>{entry.label} gets a new RSVP and Hashtag link. Send it to the Guests.</>
         ) : (
           <>
-            {entry.label} gets a new RSVP and Hashtag link. The current one stops working at once,
-            even on devices that already opened it. Send the new link to the Guests.
+            {entry.label} gets a new RSVP and Hashtag link. The current one stops working, even on
+            devices that already opened it. Send the new link to the Guests.
           </>
         )
       }
@@ -160,17 +166,12 @@ export function ReissueLinkDialog({ entry, open, onOpenChange, onChanged }: Link
       pending="Reissuing…"
       failure="Couldn't reissue the link. Try again."
       run={async () => {
-        attempt.current ??= newReissue(entry.invitationId).catch((error: unknown) => {
-          attempt.current = undefined;
-          throw error;
-        });
         try {
-          const result = await reissuePersonalLink(await attempt.current);
+          const result = await reissuePersonalLink(await attempt.get());
           close(false);
           await onChanged(result);
         } catch (error) {
-          // A code that is taken stays taken: the next try needs a new one.
-          if (Schema.is(PersonalLinkCodeTaken)(error)) attempt.current = undefined;
+          if (Schema.is(PersonalLinkCodeTaken)(error)) attempt.forget();
           throw error;
         }
       }}

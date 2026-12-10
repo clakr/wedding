@@ -27,11 +27,6 @@ const WeddingLive = CoupleAccessLive.pipe(
   Layer.provide(Layer.mergeAll(DomainCloudflare.layerDurableObjects(), Cloudflare.D1.QueryDatabaseBinding)),
 );
 
-/**
- * Hosts the Wedding model. It has no URL of its own: the admin and the website reach it over
- * service bindings. The admin forwards only `/api/*`, with the couple's email; the website calls
- * only `/guest/*`, the Guest Api, which has no couple powers.
- */
 export default class Server extends Cloudflare.Worker<Server>()(
   "Server",
   { main: import.meta.url, workersDev: false, observability: { enabled: true } },

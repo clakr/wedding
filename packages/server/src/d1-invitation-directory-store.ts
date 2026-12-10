@@ -1,25 +1,35 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import {
+  type DirectoryLink,
   InvitationDirectoryUnavailable,
   InvitationRow,
 } from "@wedding/domain/invitation/invitation-directory-store";
 import type { InvitationId } from "@wedding/domain/invitation/invitation.id";
-import type { PersonalLinkCode } from "@wedding/domain/personal-link/personal-link-code";
+import { PersonalLinkCode } from "@wedding/domain/personal-link/personal-link-code";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 /** A row of the `invitation_directory` table, as D1 stores it. */
-const Stored = InvitationRow.mapFields((fields) => ({
+const Stored = InvitationRow.mapFields(({ link: _link, ...fields }) => ({
   ...fields,
   guests: Schema.fromJsonString(fields.guests),
+  code: Schema.NullOr(PersonalLinkCode),
   createdAt: Schema.DateTimeUtcFromString,
-})).pipe(
-  Schema.encodeKeys({ invitationId: "invitation_id", createdAt: "created_at" }),
-);
+})).pipe(Schema.encodeKeys({ invitationId: "invitation_id", createdAt: "created_at" }));
 
-const encodeStored = Schema.encodeSync(Stored);
-const decodeStored = Schema.decodeUnknownEffect(Stored);
+const encodeColumns = Schema.encodeSync(Stored);
+const decodeColumns = Schema.decodeUnknownEffect(Stored);
+
+const toLink = (code: PersonalLinkCode | null): DirectoryLink =>
+  code === null ? { _tag: "Cancelled" } : { _tag: "Active", code };
+
+const toCode = (link: DirectoryLink): PersonalLinkCode | null => (link._tag === "Active" ? link.code : null);
+
+const encodeStored = ({ link, ...fields }: InvitationRow) => encodeColumns({ ...fields, code: toCode(link) });
+
+const decodeStored = (input: unknown) =>
+  decodeColumns(input).pipe(Effect.map(({ code, ...fields }) => ({ ...fields, link: toLink(code) })));
 
 const upsert = `INSERT INTO invitation_directory (invitation_id, label, guests, code, created_at)
 VALUES (?, ?, ?, ?, ?)
@@ -54,10 +64,10 @@ export const makeD1InvitationDirectoryStore = <R>(database: Effect.Effect<D1Data
       catch: () => new InvitationDirectoryUnavailable(),
     });
   }),
-  setCode: Effect.fnUntraced(function* (invitationId: InvitationId, code: PersonalLinkCode | null) {
+  setLink: Effect.fnUntraced(function* (invitationId: InvitationId, link: DirectoryLink) {
     const db = yield* database;
     yield* Effect.tryPromise({
-      try: () => db.prepare(updateCode).bind(code, invitationId).run(),
+      try: () => db.prepare(updateCode).bind(toCode(link), invitationId).run(),
       catch: () => new InvitationDirectoryUnavailable(),
     });
   }),

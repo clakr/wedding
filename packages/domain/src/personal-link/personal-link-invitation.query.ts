@@ -11,7 +11,6 @@ import {
 } from "../invitation/invitation-directory-store.ts";
 import { PersonalLinkCode } from "./personal-link-code.ts";
 
-/** No Invitation opens with this code. It never says whether the code was unknown, cancelled or replaced. */
 export class PersonalLinkNotFound extends Domain.Rejection(
   "PersonalLinkNotFound",
   {},

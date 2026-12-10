@@ -72,7 +72,6 @@ export interface NewInvitation extends NewInvitationIdentity {
 
 type AdminClient = typeof AdminApi.Client.Service;
 
-/** Waits until the Invitations list shows a committed change. A wait that fails only means it may show later. */
 const listedAfter = (
   api: AdminClient,
   commits: NonNullable<Parameters<AdminClient["Invitations"]>[1]>["atLeast"],
@@ -110,7 +109,6 @@ export interface PersonalLinkChange {
 }
 
 export interface LinkChanged {
-  /** Whether the Invitations list already showed the change when the command answered. */
   readonly listed: boolean;
 }
 
@@ -130,7 +128,6 @@ export interface Reissue extends PersonalLinkChange {
   readonly code: PersonalLinkCode;
 }
 
-/** A new Personal link code and idempotency key, made once per reissue so retries keep them. */
 export const newReissue = (invitationId: typeof InvitationId.Type): Promise<Reissue> =>
   getRuntime().runPromise(
     Effect.gen(function* () {

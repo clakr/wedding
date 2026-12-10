@@ -9,16 +9,13 @@ export type OpenedInvitation =
   | { readonly _tag: "NotFound" }
   | { readonly _tag: "Unavailable" };
 
-/** The Guest Api over the SERVER service binding. The host name is never resolved. */
+/** The host name is never resolved. */
 const GuestApiClient = GuestApi.layerClientHttp("http://server/guest").pipe(
   Layer.provide(FetchHttpClient.layer),
   Layer.provide(Layer.succeed(FetchHttpClient.Fetch, (input, init) => env.SERVER.fetch(input, init))),
 );
 
-/**
- * Which Invitation a Personal link code opens now, asked of the server on every request so a
- * cancelled or replaced code stops working at once. Built per request: Workers can't share I/O.
- */
+/** Built per request: Workers can't share I/O. */
 export const openPersonalLink = (code: string): Promise<OpenedInvitation> =>
   Effect.runPromise(
     Effect.gen(function* () {
@@ -38,5 +35,4 @@ export const openPersonalLink = (code: string): Promise<OpenedInvitation> =>
 
 const names = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
-/** "Maria Santos and Jose Santos". */
 export const guestNames = (guests: ReadonlyArray<string>) => names.format(guests);

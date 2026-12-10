@@ -14,7 +14,6 @@ export const InvitationState = Schema.Union([
   Schema.TaggedStruct("Created", {
     label: InvitationLabel,
     guests: Schema.Array(Guest),
-    /** The code that opens it now, or `null` once its link is cancelled. */
     code: Schema.NullOr(PersonalLinkCode),
   }),
 ]);

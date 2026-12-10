@@ -204,7 +204,7 @@ function RowActions({
   websiteUrl: string;
   onLinkChanged: () => Promise<void>;
 }) {
-  const { code } = entry;
+  const { link } = entry;
   const [status, setStatus] = useState<RowStatus | undefined>(undefined);
   const [dialog, setDialog] = useState<"cancel" | "reissue" | undefined>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -241,21 +241,21 @@ function RowActions({
   return (
     <div className="flex items-center justify-end gap-2">
       <span role="status" className="text-xs text-muted-foreground">
-        {status === undefined ? (code === null ? "Link cancelled" : "") : statusText[status]}
+        {status === undefined ? (link._tag === "Cancelled" ? "Link cancelled" : "") : statusText[status]}
       </span>
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${entry.label}`} />}>
           <IconDots />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
-          {code !== null && (
+          {link._tag === "Active" && (
             <>
               <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => copy(code, "rsvp")}>
+                <DropdownMenuItem onSelect={() => copy(link.code, "rsvp")}>
                   <IconCalendarCheck />
                   Copy RSVP link
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => copy(code, "hashtag")}>
+                <DropdownMenuItem onSelect={() => copy(link.code, "hashtag")}>
                   <IconHash />
                   Copy Hashtag link
                 </DropdownMenuItem>
@@ -268,7 +268,7 @@ function RowActions({
               <IconRefresh />
               Reissue link
             </DropdownMenuItem>
-            {code !== null && (
+            {link._tag === "Active" && (
               <DropdownMenuItem variant="destructive" onSelect={() => setDialog("cancel")}>
                 <IconLinkOff />
                 Cancel link

@@ -14,7 +14,7 @@ const row = (id: string, label: string, createdAt: string, guests = [label]): In
   invitationId: InvitationId.make(id),
   label,
   guests,
-  code: PersonalLinkCode.make(id.padEnd(22, "A")),
+  link: { _tag: "Active", code: PersonalLinkCode.make(id.padEnd(22, "A")) },
   createdAt: DateTime.makeUnsafe(createdAt),
 });
 
@@ -58,12 +58,12 @@ describe("D1 Invitation directory", () => {
     const cruz = row("inv-cruz", "Ana Cruz", "2027-01-11T04:00:00Z");
     await Effect.runPromise(store.put([cruz]));
 
-    await Effect.runPromise(store.setCode(cruz.invitationId, null));
+    await Effect.runPromise(store.setLink(cruz.invitationId, { _tag: "Cancelled" }));
 
     expect(await Effect.runPromise(store.findByCode(PersonalLinkCode.make("inv-cruz".padEnd(22, "A"))))).toEqual(
       Option.none(),
     );
-    expect(await Effect.runPromise(store.list)).toEqual([{ ...cruz, code: null }]);
+    expect(await Effect.runPromise(store.list)).toEqual([{ ...cruz, link: { _tag: "Cancelled" } }]);
   });
 
   it("replaces a code, so only the new one finds the Invitation", async () => {
@@ -71,10 +71,10 @@ describe("D1 Invitation directory", () => {
     const newCode = PersonalLinkCode.make("N".repeat(22));
     await Effect.runPromise(store.put([cruz]));
 
-    await Effect.runPromise(store.setCode(cruz.invitationId, null));
-    await Effect.runPromise(store.setCode(cruz.invitationId, newCode));
+    await Effect.runPromise(store.setLink(cruz.invitationId, { _tag: "Cancelled" }));
+    await Effect.runPromise(store.setLink(cruz.invitationId, { _tag: "Active", code: newCode }));
 
-    expect(await Effect.runPromise(store.findByCode(newCode))).toEqual(Option.some({ ...cruz, code: newCode }));
+    expect(await Effect.runPromise(store.findByCode(newCode))).toEqual(Option.some({ ...cruz, link: { _tag: "Active", code: newCode } }));
     expect(await Effect.runPromise(store.findByCode(PersonalLinkCode.make("inv-cruz".padEnd(22, "A"))))).toEqual(
       Option.none(),
     );
@@ -85,12 +85,12 @@ describe("D1 Invitation directory", () => {
     const cruz = row("inv-cruz", "Ana Cruz", "2027-01-11T04:00:00Z");
     await Effect.runPromise(store.put([santos, cruz]));
 
-    await Effect.runPromise(store.setCode(santos.invitationId, null));
-    await Effect.runPromise(store.setCode(cruz.invitationId, null));
+    await Effect.runPromise(store.setLink(santos.invitationId, { _tag: "Cancelled" }));
+    await Effect.runPromise(store.setLink(cruz.invitationId, { _tag: "Cancelled" }));
 
     expect(await Effect.runPromise(store.list)).toEqual([
-      { ...cruz, code: null },
-      { ...santos, code: null },
+      { ...cruz, link: { _tag: "Cancelled" } },
+      { ...santos, link: { _tag: "Cancelled" } },
     ]);
   });
 

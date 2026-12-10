@@ -43,7 +43,6 @@ const asCouple = Story.provide(CurrentCouple, { email: "couple@example.test" });
 const santos = Invitation.ref(InvitationId.make("inv-santos"));
 const santosCode = PersonalLinkCode.make("AAAAAAAAAAAAAAAAAAAAAA");
 
-/** The couple creates the Santos Invitation, and every event it records is accounted for. */
 const santosCreated = [
   asCouple,
   Story.when(
@@ -97,7 +96,7 @@ it.describe("PersonalLinkInvitation", () => {
         Layer.provide(
           Layer.succeed(InvitationDirectoryStore, {
             put: () => Effect.void,
-            setCode: () => Effect.void,
+            setLink: () => Effect.void,
             list: Effect.fail(new InvitationDirectoryUnavailable()),
             findByCode: () => Effect.fail(new InvitationDirectoryUnavailable()),
           }),
@@ -120,7 +119,7 @@ it.describe("CancelPersonalLink", () => {
       Story.then(santos, new PersonalLinkCancelled({ code: santosCode })),
       ...notFound(santosCode),
       Story.query(Invitations, {}, (rows) =>
-        expect(rows).toMatchObject([{ invitationId: santos.id, label: "The Santos family", code: null }]),
+        expect(rows).toMatchObject([{ invitationId: santos.id, label: "The Santos family", link: { _tag: "Cancelled" } }]),
       ),
     ),
   );
@@ -160,7 +159,7 @@ it.describe("ReissuePersonalLink", () => {
       opensSantos(newCode),
       ...notFound(santosCode),
       Story.query(Invitations, {}, (rows) =>
-        expect(rows).toMatchObject([{ invitationId: santos.id, code: newCode }]),
+        expect(rows).toMatchObject([{ invitationId: santos.id, link: { _tag: "Active", code: newCode } }]),
       ),
     ),
   );
