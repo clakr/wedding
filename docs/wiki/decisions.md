@@ -16,6 +16,15 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 
 ### 2026-12-11 (#7 RSVP)
 
+- **#7 deployed and closed (user's go-ahead after the `/how`).** The deploy applied migration 0003 and backfilled the RSVP book from existing Invitations. Production checks on the fictional test Invitation, all passing:
+  - Before any RSVP, admin showed its 3 Guests as "No RSVP yet", so the backfill worked.
+  - `/rsvp` shows the deadline and keeps the guest headers (`private, no-store`, `no-referrer`, `noindex`).
+  - A cross-site post gets 403; a missing answer gets 400 with an error per Guest.
+  - A valid post gets 303 with the one-time `rsvp-saved` cookie. The next page shows the confirmation, the trimmed notes and the message; a reload doesn't show the confirmation again. Notes typed for the Guest answering no were dropped.
+  - Admin shows 2 attending, 1 declined, 0 no RSVP yet, and the history page shows the submission and the message.
+  - Not checked in prod: the locked page after the deadline (covered by the domain stories).
+  - The test Invitation keeps this RSVP and a "Prod check for #7" message.
+
 - **RSVP deadline instant (user's choice):** RSVPs are accepted through all of May 15, 2027 and refused from 2027-05-16 00:00 PHT. This follows the user's earlier "end of May 15, 11:59 pm" over the ticket's literal 23:59:59. The page still shows "May 15, 2027 at 11:59 PM". The domain enforces it, not only the form.
 - **Storage (user's choice):** RSVP and message events are recorded on the Invitation aggregate without changing its state schema. Reads come from a new D1 projection, the RSVP book (migration 0003), so D1 now holds the Invitation directory and the RSVP book. Durable Objects stay the source of truth.
 - **Form rules (user's):** every Guest on the Invitation is answered in every submission. Dietary notes are at most 200 characters per Guest and the message at most 1000, both trimmed; empty means none. The message box starts empty, with messages already sent listed above it.
