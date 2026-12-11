@@ -14,6 +14,18 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-11 (#6 shipped, palette, scripts)
+
+- **Route-level key check (user's choice):** the server also checks the admin-only key on `/api/*` itself and answers a real 401 without it, so an admin command that forgets `middleware: [CoupleAccess]` is still covered. The middleware stays as a second layer.
+- **#6 deployed and closed (user's go-ahead).** Production checks on the fictional test Invitation, all passing:
+  - The admin list loads, so the server key works in production.
+  - The link answers 303 to `/rsvp` and sets the `invitation` cookie; `/rsvp` greets the Guests.
+  - After Cancel: the old link returns 404, and the old cookie on `/rsvp` is cleared and the page asks for a Personal link.
+  - After Reissue: the new link works, and the old one still returns 404.
+  - Without the cookie, `/rsvp` returns 200 with the "use your Personal link" note. The test Invitation keeps its reissued, active link.
+- **Palette (user's):** only moss and merlot are relevant; every other colour from the PDF is removed. Page backgrounds need the user's direction at #11. See [Moss & Merlot](aesthetic-moss-and-merlot.md).
+- **Scripts (user's):** `pnpm plan` and `pnpm run deploy`, both for prod. See [deployment](deployment.md).
+
 ### 2026-12-10 (ticket flow and #6)
 
 - **Ticket flow (user's rules, first written down here):** TDD at the agreed seam, then typecheck, then the two-axis code review (Standards and Spec), then a `/no-comments` pass (Comment Sicko) on the ticket's diff, then commit. Deploying and closing a ticket need the user's go-ahead.
