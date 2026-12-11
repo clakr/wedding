@@ -9,9 +9,7 @@ On 2026-12-06, the user confirmed that the couple's names, the date and the venu
 - It's a styling guide for the event itself (drapes, florals, tables, bouquets), not a website brief.
 - **Wedding:** Clark & Kim, July 15, 2027 (Thursday), Lakehall, Sta. Elena, Laguna. Theme **Moss and Merlot**. The cover also says "ft. Chico" (meaning unknown).
 - **Palette, with hex values from the PDF:**
-  - Primary: `#FFF9EF` cream, `#5B5E28` moss, `#630418` merlot, `#1D151E` near-black.
-  - Secondary: `#A7AA83` sage, `#38471F` dark moss, `#C58B95` dusty rose, `#8F3A4A` rosewood.
-  - Tertiary: `#E8DAC6` sand, `#A88D52` antique gold, `#C6B49F` taupe, `#5C2F29` cocoa.
+  - `#5B5E28` moss, `#630418` merlot. The other colours were removed on 2026-12-11 (see Updates).
 - **Colour rule:** "BEIGE/WHITE should be the dominant color. MOSS AND MERLOT for accent. ??" The "??" is in the original, so this isn't settled.
 - **Fonts used in the PDF:** Hatton (titles), Yeseva One (labels), Copperplate Gothic LT Pro (small caps).
 - **Motifs:** a brown line-art border of fans and florets down the left edge (Art Deco/Nouveau style), arch-shaped drapes, fluted columns, taper candles in brass holders, a monogram on the backdrop, photos cropped to arches and circles.
@@ -33,6 +31,10 @@ On 2026-12-06, the user confirmed that the couple's names, the date and the venu
 - The "clash with a user pick" note above is superseded. The user said the Japanese site is not a reference for this design.
 - **Correction:** the assistant viewed pages 2–3 itself. The PDF has **no arch-cropped photos**. Page 2 uses **circle** crops and plain rectangles; page 3 uses **rounded rectangles**. "Arch" appears only in the page-4 note asking for "arch-y" drapes. The claim above that photos are cropped to "arches and circles" is superseded.
 - The fonts above are superseded for now. Use Geist as a placeholder until the user confirms. See [open confirmations](open-confirmations.md).
+
+## Updates (2026-12-11)
+
+- The user said only moss and merlot are relevant and asked for every other colour to be removed. The PDF's other colours (cream, near-black, sage, dark moss, dusty rose, rosewood, sand, antique gold, taupe, cocoa) were taken out of the palette above. The colour rule ("BEIGE/WHITE dominant") and the subagent's colour split and contrast notes are superseded with them.
 
 ## Open questions (as of 2026-12-06)
 
