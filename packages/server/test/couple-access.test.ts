@@ -3,7 +3,7 @@ import { COUPLE_EMAIL_HEADER, SERVER_KEY_HEADER } from "@wedding/domain/couple.m
 import * as Effect from "effect/Effect";
 import * as Headers from "effect/http/Headers";
 import * as Redacted from "effect/Redacted";
-import { authorizeCouple } from "../src/couple-access.ts";
+import { authorizeCouple, carriesServerKey } from "../src/couple-access.ts";
 
 const KEY = "3f9c".repeat(16);
 const serverKey = { get: Effect.succeed(Redacted.make(KEY)) };
@@ -64,5 +64,18 @@ it.effect("rejects everyone when the server's own key is empty", () =>
     );
 
     expect(error._tag).toBe("Unauthorized");
+  }),
+);
+
+it.effect("lets a request through the /api route only when it carries the key", () =>
+  Effect.gen(function* () {
+    const carries = (headers: Record<string, string>) => carriesServerKey(serverKey, Headers.fromInput(headers));
+
+    expect(yield* carries({ [SERVER_KEY_HEADER]: KEY })).toBe(true);
+    expect(yield* carries({})).toBe(false);
+    expect(yield* carries({ [SERVER_KEY_HEADER]: "3f9c".repeat(15) + "0000" })).toBe(false);
+    expect(
+      yield* carriesServerKey({ get: Effect.succeed(Redacted.make("")) }, Headers.fromInput({ [SERVER_KEY_HEADER]: "" })),
+    ).toBe(false);
   }),
 );

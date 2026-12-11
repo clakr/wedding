@@ -39,17 +39,26 @@ const constantTimeKeyMatch = (given: string, expected: Redacted.Redacted<string>
     Effect.map(([a, b]) => a.reduce((diff, byte, i) => diff | (byte ^ (b[i] ?? 0)), 0) === 0),
   );
 
+export const carriesServerKey = (
+  serverKey: ServerKey["Service"],
+  headers: Headers.Headers,
+): Effect.Effect<boolean> =>
+  Effect.gen(function* () {
+    const given = Headers.get(headers, SERVER_KEY_HEADER);
+    if (Option.isNone(given)) return false;
+    const expected = yield* serverKey.get;
+    if (Redacted.value(expected) === "") return false;
+    return yield* constantTimeKeyMatch(given.value, expected);
+  });
+
 export const authorizeCouple = (
   serverKey: ServerKey["Service"],
   headers: Headers.Headers,
 ): Effect.Effect<Couple, Unauthorized> =>
   Effect.gen(function* () {
-    const given = Headers.get(headers, SERVER_KEY_HEADER);
     const email = Headers.get(headers, COUPLE_EMAIL_HEADER);
-    if (Option.isNone(given) || Option.isNone(email)) return yield* new Unauthorized();
-    const expected = yield* serverKey.get;
-    if (Redacted.value(expected) === "") return yield* new Unauthorized();
-    if (!(yield* constantTimeKeyMatch(given.value, expected))) return yield* new Unauthorized();
+    if (Option.isNone(email)) return yield* new Unauthorized();
+    if (!(yield* carriesServerKey(serverKey, headers))) return yield* new Unauthorized();
     return { email: email.value };
   });
 
