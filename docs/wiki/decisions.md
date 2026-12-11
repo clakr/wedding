@@ -29,6 +29,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
   - Admin history shows newest first; the guest page lists sent messages oldest first.
   - New rejections are `RsvpDeadlinePassed` (409) and `RsvpGuestsMismatch` (400).
   - "Message to the couple" in the glossary now says each submission may add one.
+- **"Latest answer wins" lives only in the domain (user's choice):** both stores use `currentRsvps`. Migration 0003 was edited before it reached prod, to drop an index meant for doing this in SQL, so future work doesn't build on it. The dev D1 was reset for this.
 
 ### 2026-12-11 (#6 shipped, palette, scripts)
 

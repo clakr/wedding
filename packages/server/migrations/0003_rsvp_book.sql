@@ -16,7 +16,6 @@ CREATE TABLE rsvp_guest (
   PRIMARY KEY (invitation_id, position)
 );
 
--- One row per Guest per submission. A Guest's current RSVP is their row with the highest seq.
 CREATE TABLE rsvp_answer (
   invitation_id TEXT NOT NULL,
   seq INTEGER NOT NULL,
@@ -26,8 +25,6 @@ CREATE TABLE rsvp_answer (
   submitted_at TEXT NOT NULL,
   PRIMARY KEY (invitation_id, seq, guest_id)
 );
-
-CREATE INDEX rsvp_answer_latest ON rsvp_answer (invitation_id, guest_id, seq DESC);
 
 CREATE TABLE rsvp_message (
   invitation_id TEXT NOT NULL,
