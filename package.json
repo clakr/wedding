@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "alchemy dev",
-    "plan:prod": "alchemy plan --stage prod",
-    "deploy:prod": "alchemy deploy --stage prod",
+    "plan": "alchemy plan --stage prod",
+    "deploy": "alchemy deploy --stage prod",
     "typecheck": "tsc --noEmit && pnpm -r check",
     "test": "pnpm -r test"
   },

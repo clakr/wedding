@@ -65,3 +65,7 @@ Related: [decisions](decisions.md), [Alchemy research](research-alchemy.md).
 - D1 (`packages/server/src/database.ts`) gets its migrations from `packages/server/migrations`, resolved from the repo root where `alchemy` runs. Only the server binds it.
 - **Gotcha:** an applied migration file must never be edited. Alchemy fails on a rewritten history. For a dev-only reset, `alchemy state rm wedding/dev_<user>/Database` recreates the local database on the next `pnpm dev`. Never do that on `prod`.
 - `pnpm dev` on 2026-12-07 used port 1337 for the website, 1338 for the server and 1339 for the admin. Read the ports from the log; they move.
+
+## Deploy script renamed (2026-12-11)
+
+- The user asked for a `deploy` package script, run as `pnpm run deploy`. `pnpm deploy` on its own still runs pnpm's built-in command, so the `run` is required. `deploy:prod` is renamed to `deploy`; it still runs `alchemy deploy --stage prod`. `plan:prod` is renamed to `plan` too (`pnpm plan` or `pnpm run plan`; pnpm has no built-in `plan`); there's no plan for dev, since `alchemy dev` doesn't plan. This supersedes the `deploy:prod` and `plan:prod` names above (Commands, Deploy-time config).
