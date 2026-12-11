@@ -35,7 +35,7 @@ export class RsvpDeadlinePassed extends Domain.Rejection(
 export class RsvpGuestsMismatch extends Domain.Rejection(
   "RsvpGuestsMismatch",
   {},
-  { httpApiStatus: 400, description: "Every Guest on the Invitation needs exactly one answer, and only they may answer." },
+  { httpApiStatus: 409, description: "Every Guest on the Invitation needs exactly one answer, and only they may answer." },
 ) {}
 
 export class SubmitRsvp extends Domain.Command(

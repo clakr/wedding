@@ -91,7 +91,7 @@ export const readRsvpForm = (form: FormData, sheet: RsvpSheet): ReadForm => {
           guest.guestId,
           {
             attending: attending === "yes" || attending === "no" ? attending : undefined,
-            dietaryNotes: text(form, dietaryNotesField(guest.guestId)),
+            dietaryNotes: attending === "no" ? "" : text(form, dietaryNotesField(guest.guestId)),
           },
         ];
       }),

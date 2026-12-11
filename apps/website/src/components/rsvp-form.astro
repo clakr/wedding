@@ -101,7 +101,7 @@ const { sheet, open, saved, values, errors } = Astro.props;
                 />{" "}
                 Can't attend
               </label>
-              <p>
+              <p class="dietary-notes">
                 <label>
                   Dietary notes (optional, only if attending)
                   <br />
@@ -153,3 +153,9 @@ const { sheet, open, saved, values, errors } = Astro.props;
     )
   }
 </section>
+
+<style>
+  fieldset:has(input[value="no"]:checked) .dietary-notes {
+    display: none;
+  }
+</style>
