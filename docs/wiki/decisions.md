@@ -28,6 +28,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
   - Admin history shows newest first; the guest page lists sent messages oldest first.
   - New rejection `RsvpDeadlinePassed` (409).
 - **Dietary notes on a "no" (user's choice, after the `/how`):** the form hides the notes field for a Guest answering no, and the website and the domain both discard notes for a no. They never reach admin, by design.
+- **Headcounts include Invitations whose link is cancelled (assistant's suggestion; the user settled the session with it):** cancelling a link doesn't remove the Invitation, so its Guests still count.
 - **`RsvpGuestsMismatch` is 409 (user's choice):** it only happens when the Invitation's Guests changed since the page loaded, a conflict with current state. The domain and the website now agree; the subagent had the website answer 409 while the domain declared 400, and this wasn't put to the user until the `/how`.
   - "Message to the couple" in the glossary now says each submission may add one.
 - **"Latest answer wins" lives only in the domain (user's choice):** both stores use `currentRsvps`. Migration 0003 was edited before it reached prod, to drop an index meant for doing this in SQL, so future work doesn't build on it. The dev D1 was reset for this.
