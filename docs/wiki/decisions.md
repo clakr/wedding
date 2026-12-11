@@ -14,6 +14,22 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-11 (#7 RSVP)
+
+- **RSVP deadline instant (user's choice):** RSVPs are accepted through all of May 15, 2027 and refused from 2027-05-16 00:00 PHT. This follows the user's earlier "end of May 15, 11:59 pm" over the ticket's literal 23:59:59. The page still shows "May 15, 2027 at 11:59 PM". The domain enforces it, not only the form.
+- **Storage (user's choice):** RSVP and message events are recorded on the Invitation aggregate without changing its state schema. Reads come from a new D1 projection, the RSVP book (migration 0003), so D1 now holds the Invitation directory and the RSVP book. Durable Objects stay the source of truth.
+- **Form rules (user's):** every Guest on the Invitation is answered in every submission. Dietary notes are at most 200 characters per Guest and the message at most 1000, both trimmed; empty means none. The message box starts empty, with messages already sent listed above it.
+- **Confirmation (user's choice):** a one-time `rsvp-saved` cookie after the form post, not a `?saved` URL flag.
+- **Wording (user's choice):** "No RSVP yet" and "Last RSVP" instead of "reply", following the glossary.
+- **Admin (user's choice):** a sidebar RSVPs page with headcounts (attending, declined, no RSVP yet, counted per Guest) and a table per Guest, linking to each Invitation's history of submissions and messages.
+- **Judgment calls the user accepted:**
+  - A wrong, cancelled or reissued code is refused as `PersonalLinkNotFound`.
+  - Dietary notes for a Guest answering no are stored as empty.
+  - A double submit records a duplicate entry, which is harmless.
+  - Admin history shows newest first; the guest page lists sent messages oldest first.
+  - New rejections are `RsvpDeadlinePassed` (409) and `RsvpGuestsMismatch` (400).
+  - "Message to the couple" in the glossary now says each submission may add one.
+
 ### 2026-12-11 (#6 shipped, palette, scripts)
 
 - **Route-level key check (user's choice):** the server also checks the admin-only key on `/api/*` itself and answers a real 401 without it, so an admin command that forgets `middleware: [CoupleAccess]` is still covered. The middleware stays as a second layer.
