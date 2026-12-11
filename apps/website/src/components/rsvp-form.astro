@@ -1,0 +1,155 @@
+---
+import { CONTACT_PLACEHOLDER } from "../lib/contact.ts";
+import {
+  attendingField,
+  dietaryNotesField,
+  formatPhilippineTime,
+  MESSAGE_FIELD,
+  rsvpDeadline,
+  type RsvpFormErrors,
+  type RsvpFormValues,
+  type RsvpSheet,
+} from "../lib/rsvp.ts";
+import {
+  DIETARY_NOTES_MAX_LENGTH,
+  MESSAGE_TO_THE_COUPLE_MAX_LENGTH,
+} from "@wedding/domain/rsvp/rsvp-answer";
+
+interface Props {
+  sheet: RsvpSheet;
+  open: boolean;
+  saved: boolean;
+  values: RsvpFormValues;
+  errors: RsvpFormErrors;
+}
+
+const { sheet, open, saved, values, errors } = Astro.props;
+---
+
+<section aria-labelledby="rsvp">
+  <h2 id="rsvp">RSVP</h2>
+  {
+    saved && (
+      <p role="status">
+        <strong>Thank you! Your RSVP is saved.</strong>
+        {open && " You can change it here until the deadline."}
+      </p>
+    )
+  }
+  {
+    open ? (
+      <p>Please send your RSVP by {rsvpDeadline}. You can change your answers until then.</p>
+    ) : (
+      <p>
+        The RSVP deadline, {rsvpDeadline}, has passed, so these answers can't be changed here. If
+        something has changed, please message us: {CONTACT_PLACEHOLDER}
+      </p>
+    )
+  }
+
+  {
+    sheet.messages.length > 0 && (
+      <section aria-labelledby="sent-messages">
+        <h3 id="sent-messages">Messages you've sent us</h3>
+        <ul>
+          {sheet.messages.map((sent) => (
+            <li>
+              <p>{sent.message}</p>
+              <p>
+                <small>Sent {formatPhilippineTime(sent.sentAt)}</small>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    open ? (
+      <form method="post" action="/rsvp">
+        {errors.form !== undefined && <p role="alert">{errors.form}</p>}
+        {sheet.guests.map((guest) => {
+          const answer = values.answers.get(guest.guestId);
+          const error = errors.guests.get(guest.guestId);
+          const errorId = `error-${guest.guestId}`;
+          return (
+            <fieldset aria-describedby={error === undefined ? undefined : errorId}>
+              <legend>{guest.name}</legend>
+              {error !== undefined && (
+                <p id={errorId} role="alert">
+                  {error}
+                </p>
+              )}
+              <label>
+                <input
+                  type="radio"
+                  name={attendingField(guest.guestId)}
+                  value="yes"
+                  required
+                  checked={answer?.attending === "yes"}
+                />{" "}
+                Will attend
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name={attendingField(guest.guestId)}
+                  value="no"
+                  required
+                  checked={answer?.attending === "no"}
+                />{" "}
+                Can't attend
+              </label>
+              <p>
+                <label>
+                  Dietary notes (optional, only if attending)
+                  <br />
+                  <input
+                    type="text"
+                    name={dietaryNotesField(guest.guestId)}
+                    value={answer?.dietaryNotes ?? ""}
+                    maxlength={DIETARY_NOTES_MAX_LENGTH}
+                  />
+                </label>
+              </p>
+            </fieldset>
+          );
+        })}
+        <p>
+          <label>
+            A message to us (optional)
+            <br />
+            <textarea
+              name={MESSAGE_FIELD}
+              rows="4"
+              maxlength={MESSAGE_TO_THE_COUPLE_MAX_LENGTH}
+              aria-describedby={errors.message === undefined ? undefined : "error-message"}
+            >{values.message}</textarea>
+          </label>
+        </p>
+        {errors.message !== undefined && (
+          <p id="error-message" role="alert">
+            {errors.message}
+          </p>
+        )}
+        <button type="submit">Send RSVP</button>
+      </form>
+    ) : (
+      <dl>
+        {sheet.guests.map((guest) => (
+          <>
+            <dt>{guest.name}</dt>
+            <dd>
+              {guest.rsvp === null
+                ? "No RSVP yet"
+                : guest.rsvp.attending
+                  ? `Will attend${guest.rsvp.dietaryNotes === "" ? "" : `. Dietary notes: ${guest.rsvp.dietaryNotes}`}`
+                  : "Can't attend"}
+            </dd>
+          </>
+        ))}
+      </dl>
+    )
+  }
+</section>

@@ -8,7 +8,7 @@ export class AdminApi extends Domain.Api(
     commands: ["CreateInvitation", "CancelPersonalLink", "ReissuePersonalLink"],
     views: [],
     streams: [],
-    queries: ["Invitations"],
+    queries: ["Invitations", "Rsvps", "RsvpHistory"],
   },
   { description: "What the couple does in admin, behind Cloudflare Access." },
 ) {}

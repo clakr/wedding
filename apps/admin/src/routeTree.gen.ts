@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RsvpsIndexRouteImport } from './routes/rsvps.index'
+import { Route as RsvpsInvitationIdRouteImport } from './routes/rsvps.$invitationId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RsvpsIndexRoute = RsvpsIndexRouteImport.update({
+  id: '/rsvps/',
+  path: '/rsvps/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RsvpsInvitationIdRoute = RsvpsInvitationIdRouteImport.update({
+  id: '/rsvps/$invitationId',
+  path: '/rsvps/$invitationId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/rsvps/$invitationId': typeof RsvpsInvitationIdRoute
+  '/rsvps/': typeof RsvpsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/rsvps/$invitationId': typeof RsvpsInvitationIdRoute
+  '/rsvps': typeof RsvpsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/rsvps/$invitationId': typeof RsvpsInvitationIdRoute
+  '/rsvps/': typeof RsvpsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/rsvps/$invitationId' | '/rsvps/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/rsvps/$invitationId' | '/rsvps'
+  id: '__root__' | '/' | '/rsvps/$invitationId' | '/rsvps/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RsvpsInvitationIdRoute: typeof RsvpsInvitationIdRoute
+  RsvpsIndexRoute: typeof RsvpsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rsvps/': {
+      id: '/rsvps/'
+      path: '/rsvps'
+      fullPath: '/rsvps/'
+      preLoaderRoute: typeof RsvpsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rsvps/$invitationId': {
+      id: '/rsvps/$invitationId'
+      path: '/rsvps/$invitationId'
+      fullPath: '/rsvps/$invitationId'
+      preLoaderRoute: typeof RsvpsInvitationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RsvpsInvitationIdRoute: RsvpsInvitationIdRoute,
+  RsvpsIndexRoute: RsvpsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

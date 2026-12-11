@@ -10,12 +10,16 @@ import {
   PersonalLinkInvitation,
   PersonalLinkInvitationLive,
 } from "./personal-link/personal-link-invitation.query.ts";
+import { PersonalLinkRsvps, PersonalLinkRsvpsLive } from "./rsvp/personal-link-rsvps.query.ts";
+import { RsvpBook, RsvpBookLive } from "./rsvp/rsvp-book.projection.ts";
+import { RsvpHistory, RsvpHistoryLive } from "./rsvp/rsvp-history.query.ts";
+import { Rsvps, RsvpsLive } from "./rsvp/rsvps.query.ts";
 
 export class Wedding extends Domain.Model("Wedding", {
   aggregates: [Invitation, PersonalLink],
   decisions: [InvitationCreation, PersonalLinkReissue],
-  projections: [InvitationDirectory],
-  queries: [Invitations, PersonalLinkInvitation],
+  projections: [InvitationDirectory, RsvpBook],
+  queries: [Invitations, PersonalLinkInvitation, PersonalLinkRsvps, Rsvps, RsvpHistory],
 }) {}
 
 /** Every projection and query implementation, as one Layer. */
@@ -23,4 +27,8 @@ export const WeddingHandlers = Layer.mergeAll(
   InvitationDirectoryLive,
   InvitationsLive,
   PersonalLinkInvitationLive,
+  RsvpBookLive,
+  PersonalLinkRsvpsLive,
+  RsvpsLive,
+  RsvpHistoryLive,
 );

@@ -47,7 +47,7 @@ The date after which RSVPs can no longer be changed.
 _Avoid_: cutoff
 
 **Message to the couple**:
-An optional note sent once per Invitation alongside its RSVPs.
+An optional note an Invitation's Guests send alongside their RSVPs. Each submission may add one; earlier ones are kept.
 _Avoid_: comment, guestbook entry
 
 ## Hashtag

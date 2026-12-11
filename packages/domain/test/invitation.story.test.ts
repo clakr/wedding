@@ -4,7 +4,6 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-import { CurrentCouple } from "../src/current-couple.context.ts";
 import {
   CreateInvitation,
   InvitationAlreadyExists,
@@ -19,19 +18,10 @@ import { Invitations } from "../src/invitation/invitations.query.ts";
 import {
   InvitationDirectoryStore,
   InvitationDirectoryUnavailable,
-  MemoryInvitationDirectoryStore,
 } from "../src/invitation/invitation-directory-store.ts";
 import { PersonalLink } from "../src/personal-link/personal-link.aggregate.ts";
 import { PersonalLinkCode } from "../src/personal-link/personal-link-code.ts";
-import { Wedding, WeddingHandlers } from "../src/wedding.model.ts";
-
-const story = Story.make(Wedding, {
-  layer: WeddingHandlers.pipe(Layer.provide(MemoryInvitationDirectoryStore)),
-});
-const asCouple = Story.provide(CurrentCouple, { email: "couple@example.test" });
-
-const santos = Invitation.ref(InvitationId.make("inv-santos"));
-const santosCode = PersonalLinkCode.make("AAAAAAAAAAAAAAAAAAAAAA");
+import { asCouple, santos, santosCode, story, weddingStory } from "./wedding-story.ts";
 
 it.describe("CreateInvitation", () => {
   it.effect("creates an Invitation with its named Guests and claims its Personal link code", () =>
@@ -235,17 +225,13 @@ it.describe("Invitations", () => {
   );
 
   it.effect("surfaces the directory store's failure", () => {
-    const failing = Story.make(Wedding, {
-      layer: WeddingHandlers.pipe(
-        Layer.provide(
-          Layer.succeed(InvitationDirectoryStore, {
-            put: () => Effect.void,
-            setLink: () => Effect.void,
-            list: Effect.fail(new InvitationDirectoryUnavailable()),
-            findByCode: () => Effect.fail(new InvitationDirectoryUnavailable()),
-          }),
-        ),
-      ),
+    const failing = weddingStory({
+      directory: Layer.succeed(InvitationDirectoryStore, {
+        put: () => Effect.void,
+        setLink: () => Effect.void,
+        list: Effect.fail(new InvitationDirectoryUnavailable()),
+        findByCode: () => Effect.fail(new InvitationDirectoryUnavailable()),
+      }),
     });
     return failing(
       asCouple,

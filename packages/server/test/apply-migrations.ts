@@ -5,5 +5,9 @@ import { beforeEach } from "vitest";
 await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);
 
 beforeEach(async () => {
-  await env.DB.prepare("DELETE FROM invitation_directory").run();
+  await env.DB.batch(
+    ["invitation_directory", "rsvp_invitation", "rsvp_guest", "rsvp_answer", "rsvp_message"].map((table) =>
+      env.DB.prepare(`DELETE FROM ${table}`),
+    ),
+  );
 });

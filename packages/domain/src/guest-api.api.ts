@@ -5,13 +5,13 @@ export class GuestApi extends Domain.Api(
   "GuestApi",
   {
     model: Wedding,
-    commands: [],
+    commands: ["SubmitRsvp"],
     views: [],
     streams: [],
-    queries: ["PersonalLinkInvitation"],
+    queries: ["PersonalLinkInvitation", "PersonalLinkRsvps"],
   },
   {
     description:
-      "What the website asks for a Guest, with no couple powers: which Invitation a Personal link code opens.",
+      "What the website does for a Guest, with no couple powers: which Invitation a Personal link code opens, and its RSVPs.",
   },
 ) {}

@@ -6,37 +6,21 @@ import { Button } from "@wedding/ui/components/button";
 import { Field, FieldError, FieldLabel } from "@wedding/ui/components/field";
 import { Input } from "@wedding/ui/components/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@wedding/ui/components/sheet";
-import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import * as SchemaGetter from "effect/SchemaGetter";
 import { useCallback, useId, useState } from "react";
 import { listInvitations } from "../admin-api";
 import { InvitationsTable } from "../components/invitations-table";
 import { NewInvitationForm } from "../components/new-invitation-form";
+import { lenient, searchQuery, sortParam } from "../table-search";
 import { Route as RootRoute } from "./__root";
 
-const sortParams = ["label", "-label", "guests", "-guests", "created", "-created"] as const;
-type SortParam = (typeof sortParams)[number];
+const sort = sortParam(["label", "-label", "guests", "-guests", "created", "-created"], "-created");
 
-const defaultSearch = { q: "", sort: "-created" } satisfies { q: string; sort: SortParam };
-
-const isSortParam = (value: unknown): value is SortParam => sortParams.some((param) => param === value);
-
-/** Reads a URL value leniently: anything unusable falls back instead of failing the route. */
-const lenient = <S extends Schema.Top>(target: S, parse: (value: unknown) => S["Encoded"]) =>
-  Schema.Unknown.pipe(
-    Schema.decodeTo(target, {
-      decode: SchemaGetter.transform(parse),
-      encode: SchemaGetter.passthrough(),
-    }),
-    Schema.withDecodingDefaultKey(Effect.succeed(undefined)),
-  );
+const defaultSearch = { q: "", sort: "-created" };
 
 const SearchParams = Schema.Struct({
-  q: lenient(Schema.String, (value) =>
-    typeof value === "string" || typeof value === "number" ? String(value).trim() : defaultSearch.q,
-  ),
-  sort: lenient(Schema.String, (value) => (isSortParam(value) ? value : defaultSearch.sort)),
+  q: searchQuery(defaultSearch.q),
+  sort: sort.schema,
   new: lenient(Schema.UndefinedOr(Schema.Literal(true)), (value) =>
     value === true || value === "true" ? true : undefined,
   ),
@@ -44,15 +28,6 @@ const SearchParams = Schema.Struct({
     value === true || value === "true" ? true : undefined,
   ),
 });
-
-const toSorting = (sort: string): SortingState =>
-  sort.startsWith("-") ? [{ id: sort.slice(1), desc: true }] : [{ id: sort, desc: false }];
-
-const toSortParam = (sorting: SortingState): SortParam => {
-  const [first] = sorting;
-  const param = first === undefined ? undefined : `${first.desc ? "-" : ""}${first.id}`;
-  return isSortParam(param) ? param : defaultSearch.sort;
-};
 
 export const Route = createFileRoute("/")({
   validateSearch: Schema.toStandardSchemaV1(SearchParams),
@@ -84,7 +59,7 @@ const openedFromList = { newInvitationFromList: true } as HistoryState;
 
 function Invitations() {
   const invitations = Route.useLoaderData();
-  const { q, sort, new: creating, created } = Route.useSearch();
+  const { q, sort: sortBy, new: creating, created } = Route.useSearch();
   const { websiteUrl } = RootRoute.useLoaderData();
   const navigate = useNavigate({ from: Route.fullPath });
   const router = useRouter();
@@ -99,8 +74,8 @@ function Invitations() {
   };
 
   const changeSorting = (updater: Updater<SortingState>) => {
-    const next = typeof updater === "function" ? updater(toSorting(sort)) : updater;
-    void navigate({ search: (prev) => ({ ...prev, sort: toSortParam(next) }), replace: true });
+    const next = typeof updater === "function" ? updater(sort.toSorting(sortBy)) : updater;
+    void navigate({ search: (prev) => ({ ...prev, sort: sort.fromSorting(next) }), replace: true });
   };
 
   const closeSheet = async ({ listed }: { listed: boolean }) => {
@@ -147,7 +122,7 @@ function Invitations() {
       <InvitationsTable
         invitations={invitations}
         query={query}
-        sorting={toSorting(sort)}
+        sorting={sort.toSorting(sortBy)}
         onSortingChange={changeSorting}
         websiteUrl={websiteUrl}
         onLinkChanged={refresh}

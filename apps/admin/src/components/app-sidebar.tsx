@@ -1,4 +1,4 @@
-import { IconMail } from "@tabler/icons-react";
+import { IconCalendarCheck, IconMail } from "@tabler/icons-react";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   Sidebar,
@@ -27,6 +27,16 @@ export function AppSidebar({ email }: { email: string | null }) {
               >
                 <IconMail />
                 <span>Invitations</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                render={<Link to="/rsvps" />}
+                isActive={pathname === "/rsvps" || pathname.startsWith("/rsvps/")}
+                tooltip="RSVPs"
+              >
+                <IconCalendarCheck />
+                <span>RSVPs</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

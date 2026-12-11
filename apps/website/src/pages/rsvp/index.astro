@@ -1,8 +1,78 @@
 ---
 import GuestPage from "../../components/guest-page.astro";
-import { openFromCookie } from "../../lib/guest-visit.ts";
+import RsvpForm from "../../components/rsvp-form.astro";
+import { type GuestView, visitFromCookie } from "../../lib/guest-visit.ts";
+import { clearInvitationCookie } from "../../lib/invitation-cookie.ts";
+import { flagRsvpSaved, takeRsvpSaved } from "../../lib/rsvp-saved-cookie.ts";
+import {
+  initialValues,
+  formError,
+  loadRsvpSheet,
+  noErrors,
+  readRsvpForm,
+  rsvpIsOpen,
+  submitRsvp,
+  type RsvpFormErrors,
+  type RsvpFormValues,
+} from "../../lib/rsvp.ts";
 
-const view = await openFromCookie(Astro);
+const visit = await visitFromCookie(Astro, loadRsvpSheet);
+let view: GuestView =
+  visit._tag === "Opened"
+    ? { _tag: "Greeting", guests: visit.value.guests.map((guest) => guest.name) }
+    : visit;
+let open = rsvpIsOpen();
+let values: RsvpFormValues | undefined = visit._tag === "Opened" ? initialValues(visit.value) : undefined;
+let errors: RsvpFormErrors = noErrors;
+
+if (visit._tag === "Opened" && Astro.request.method === "POST" && open) {
+  const form = readRsvpForm(await Astro.request.formData(), visit.value);
+  values = form.values;
+  if (form._tag === "Invalid") {
+    Astro.response.status = 400;
+    errors = form.errors;
+  } else {
+    const submitted = await submitRsvp({
+      invitationId: visit.value.invitationId,
+      code: visit.code,
+      answers: form.answers,
+      message: form.values.message,
+    });
+    switch (submitted._tag) {
+      case "Saved":
+        flagRsvpSaved(Astro.cookies);
+        return Astro.redirect("/rsvp", 303);
+      case "NotFound":
+        clearInvitationCookie(Astro.cookies);
+        Astro.response.status = 404;
+        view = { _tag: "UsePersonalLink" };
+        break;
+      case "DeadlinePassed":
+        Astro.response.status = 409;
+        open = false;
+        break;
+      case "GuestsMismatch":
+        Astro.response.status = 409;
+        values = initialValues(visit.value);
+        errors = formError("The Guests on your Invitation changed. Please answer again.");
+        break;
+      case "Unavailable":
+        Astro.response.status = 503;
+        errors = formError("We couldn't save your RSVP just now. Please try again in a moment.");
+        break;
+    }
+  }
+} else if (Astro.request.method === "POST" && visit._tag === "Opened") {
+  Astro.response.status = 409;
+}
+
+const saved = Astro.request.method === "GET" && visit._tag === "Opened" && takeRsvpSaved(Astro.cookies);
 ---
 
-<GuestPage title="RSVP" path="/rsvp" view={view} />
+<GuestPage title="RSVP" path="/rsvp" view={view}>
+  {
+    visit._tag === "Opened" && values !== undefined && (
+      <RsvpForm sheet={visit.value} open={open} saved={saved} values={values} errors={errors} />
+    )
+  }
+</GuestPage>

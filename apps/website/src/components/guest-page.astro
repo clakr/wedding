@@ -18,6 +18,7 @@ const { title, path, view } = Astro.props;
     view._tag === "Greeting" && (
       <main>
         <h1>Hi, {guestNames(view.guests)}</h1>
+        <slot />
         <section aria-labelledby="not-you">
           <h2 id="not-you">Not you?</h2>
           <p>

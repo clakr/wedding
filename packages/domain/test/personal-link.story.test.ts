@@ -2,10 +2,7 @@ import { Story } from "@alchemy.run/domain/Story";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { CurrentCouple } from "../src/current-couple.context.ts";
 import {
-  CreateInvitation,
-  InvitationCreated,
   PersonalLinkCodeTaken,
   PersonalLinkIssued,
 } from "../src/invitation/create-invitation.command.ts";
@@ -17,55 +14,17 @@ import {
   CancelPersonalLink,
   PersonalLinkCancelled,
 } from "../src/invitation/cancel-personal-link.command.ts";
-import { GuestId } from "../src/invitation/guest.ts";
 import { InvitationNotFound } from "../src/invitation/invitation-not-found.rejection.ts";
 import { Invitations } from "../src/invitation/invitations.query.ts";
-import { Invitation } from "../src/invitation/invitation.aggregate.ts";
-import { InvitationId } from "../src/invitation/invitation.id.ts";
 import {
   InvitationDirectoryStore,
   InvitationDirectoryUnavailable,
-  MemoryInvitationDirectoryStore,
 } from "../src/invitation/invitation-directory-store.ts";
 import { PersonalLink } from "../src/personal-link/personal-link.aggregate.ts";
 import { PersonalLinkCode } from "../src/personal-link/personal-link-code.ts";
-import {
-  PersonalLinkInvitation,
-  PersonalLinkNotFound,
-} from "../src/personal-link/personal-link-invitation.query.ts";
-import { Wedding, WeddingHandlers } from "../src/wedding.model.ts";
-
-const story = Story.make(Wedding, {
-  layer: WeddingHandlers.pipe(Layer.provide(MemoryInvitationDirectoryStore)),
-});
-const asCouple = Story.provide(CurrentCouple, { email: "couple@example.test" });
-
-const santos = Invitation.ref(InvitationId.make("inv-santos"));
-const santosCode = PersonalLinkCode.make("AAAAAAAAAAAAAAAAAAAAAA");
-
-const santosCreated = [
-  asCouple,
-  Story.when(
-    new CreateInvitation({
-      invitationId: santos.id,
-      label: "The Santos family",
-      guests: ["Maria Santos", "Jose Santos"],
-      code: santosCode,
-    }),
-  ),
-  Story.then(
-    santos,
-    new InvitationCreated({
-      label: "The Santos family",
-      guests: [
-        { guestId: GuestId.make("inv-santos.1"), name: "Maria Santos" },
-        { guestId: GuestId.make("inv-santos.2"), name: "Jose Santos" },
-      ],
-      code: santosCode,
-    }),
-  ),
-  Story.then(PersonalLink.ref(santosCode), new PersonalLinkIssued({ invitationId: santos.id })),
-] as const;
+import { PersonalLinkInvitation } from "../src/personal-link/personal-link-invitation.query.ts";
+import { PersonalLinkNotFound } from "../src/personal-link/personal-link-not-found.rejection.ts";
+import { asCouple, santos, santosCode, santosCreated, story, weddingStory } from "./wedding-story.ts";
 
 const opensSantos = (code: PersonalLinkCode) =>
   Story.query(PersonalLinkInvitation, { code }, (result) =>
@@ -91,17 +50,13 @@ it.describe("PersonalLinkInvitation", () => {
   );
 
   it.effect("surfaces the directory store's failure instead of saying the link is wrong", () => {
-    const failing = Story.make(Wedding, {
-      layer: WeddingHandlers.pipe(
-        Layer.provide(
-          Layer.succeed(InvitationDirectoryStore, {
-            put: () => Effect.void,
-            setLink: () => Effect.void,
-            list: Effect.fail(new InvitationDirectoryUnavailable()),
-            findByCode: () => Effect.fail(new InvitationDirectoryUnavailable()),
-          }),
-        ),
-      ),
+    const failing = weddingStory({
+      directory: Layer.succeed(InvitationDirectoryStore, {
+        put: () => Effect.void,
+        setLink: () => Effect.void,
+        list: Effect.fail(new InvitationDirectoryUnavailable()),
+        findByCode: () => Effect.fail(new InvitationDirectoryUnavailable()),
+      }),
     });
     return failing(
       Story.query(PersonalLinkInvitation, { code: santosCode }),

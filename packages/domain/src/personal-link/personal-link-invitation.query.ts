@@ -10,12 +10,7 @@ import {
   InvitationDirectoryUnavailable,
 } from "../invitation/invitation-directory-store.ts";
 import { PersonalLinkCode } from "./personal-link-code.ts";
-
-export class PersonalLinkNotFound extends Domain.Rejection(
-  "PersonalLinkNotFound",
-  {},
-  { httpApiStatus: 404, description: "No Invitation opens with this Personal link code." },
-) {}
+import { PersonalLinkNotFound } from "./personal-link-not-found.rejection.ts";
 
 const isPersonalLinkCode = Schema.is(PersonalLinkCode);
 

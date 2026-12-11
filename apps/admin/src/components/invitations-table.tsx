@@ -1,7 +1,4 @@
 import {
-  IconArrowDown,
-  IconArrowUp,
-  IconArrowsSort,
   IconCalendarCheck,
   IconDots,
   IconHash,
@@ -36,12 +33,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import * as DateTime from "effect/DateTime";
 import { useMemo, useRef, useState } from "react";
 import type { LinkChanged, listInvitations } from "../admin-api";
+import { matchesAllTerms } from "../table-search";
+import { ariaSort, SortIcon } from "./sort-icon";
 import { CancelLinkDialog, ReissueLinkDialog } from "./personal-link-dialogs";
 
 type InvitationEntry = Awaited<ReturnType<typeof listInvitations>>[number];
-
-const searchable = (text: string) =>
-  text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -53,13 +49,8 @@ const features = tableFeatures({
 });
 
 /** The global filter runs once per row (via the label column) and searches the label and every Guest name. */
-const matchesAllTerms: FilterFn<typeof features, InvitationEntry> = (row, _columnId, query: string) => {
-  const text = searchable([row.original.label, ...row.original.guests].join(" "));
-  return searchable(query)
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((term) => text.includes(term));
-};
+const matchesQuery: FilterFn<typeof features, InvitationEntry> = (row, _columnId, query: string) =>
+  matchesAllTerms([row.original.label, ...row.original.guests], query);
 
 const byGuestCount: SortFn<typeof features, InvitationEntry> = (a, b) =>
   a.original.guests.length - b.original.guests.length || a.original.label.localeCompare(b.original.label);
@@ -94,15 +85,6 @@ const columns = helper.columns([
   }),
 ]);
 
-const sortIcons = { asc: IconArrowUp, desc: IconArrowDown, none: IconArrowsSort } as const;
-
-function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }) {
-  const Icon = sortIcons[sorted || "none"];
-  return <Icon data-icon="inline-end" />;
-}
-
-const ariaSort = { asc: "ascending", desc: "descending" } as const;
-
 export function InvitationsTable({
   invitations,
   query,
@@ -128,7 +110,7 @@ export function InvitationsTable({
     getRowId: (entry) => entry.invitationId,
     state: { sorting, globalFilter: query },
     onSortingChange,
-    globalFilterFn: matchesAllTerms,
+    globalFilterFn: matchesQuery,
     getColumnCanGlobalFilter: (column) => column.id === "label",
     enableSortingRemoval: false,
     enableMultiSort: false,

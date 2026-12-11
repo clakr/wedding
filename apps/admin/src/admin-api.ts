@@ -38,6 +38,22 @@ export const listInvitations = () =>
     }),
   );
 
+export const listRsvps = () =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      return yield* api.Rsvps({});
+    }),
+  );
+
+export const rsvpHistory = (invitationId: typeof InvitationId.Type) =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      return yield* api.RsvpHistory({ invitationId });
+    }),
+  );
+
 export interface NewInvitationIdentity {
   readonly invitationId: typeof InvitationId.Type;
   readonly code: PersonalLinkCode;
