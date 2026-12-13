@@ -44,6 +44,10 @@ Issues live in GitHub Issues for `clakr/wedding`, via the `gh` CLI. See `docs/ag
 
 Default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
+### UI screenshot pass
+
+Any change to what the admin or the website renders gets a screenshot pass of every state, desktop and mobile, before the code reviews. See `docs/agents/ui-screenshots.md`.
+
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

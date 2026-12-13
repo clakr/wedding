@@ -1,0 +1,58 @@
+# UI screenshot pass
+
+Any change to what the admin or the website renders gets a screenshot pass before the code reviews, so the user can give feedback on every state. The decision is in `docs/wiki/decisions.md` (2026-12-13, UI screenshot pass).
+
+## When
+
+After the UI works and typecheck passes, before the two-axis review. Fix the feedback, then capture again only the states that changed, until the user is happy.
+
+## Setup
+
+- Run local `pnpm dev`; read the "ready at" lines for the ports. Local admin signs in as `dev@localhost`, so no Access login is needed.
+- Use fictional data only. Add fictional dev Invitations for the states you need (full Invitation, cancelled link, long names). Never capture prod.
+- Use the `browse` tools with `browser: "personal"`; the in-app browser can't emulate a mobile viewport.
+- Light mode only.
+
+## Viewports
+
+| Name | Size | Density | Mobile |
+|---|---|---|---|
+| desktop | 1440×900 | 2 | no |
+| mobile | 390×844 | 2 | yes |
+
+Set them with `browse.emulate({ viewport: { width, height, deviceScaleFactor: 2, mobile } })`.
+
+## States to capture
+
+For each changed screen, every state a person can see:
+
+- default, and empty (no rows, no search results)
+- loading, and pending (a button busy while saving)
+- disabled controls, with the reason they are disabled
+- each validation error
+- each server rejection message
+- dialogs, menus and sheets open
+- sorted columns, copy confirmations and other feedback
+- long content: the longest allowed names and labels, many Guests, many rows
+
+Leave out hover and focus unless our own code styles them.
+
+Force states that local dev can't reach (server unreachable, route error screen, not found, `Unauthorized`) by intercepting or faking requests in the browser. Don't change app code to reach a state.
+
+## Framing
+
+One screenshot of the viewport per state. Add a full-page shot when the content runs past the screen.
+
+## Contact sheet
+
+Build one HTML page in the session scratchpad and open it in the in-app browser (`browser.tabs.open({ path })`).
+
+- Group by screen. Each state is one row: its label, then desktop and mobile side by side.
+- Labels are `<SCREEN>-<nn> <screen>: <state>`, for example `INV-07 New Invitation: label too long`, so the user can reply by label.
+- Note any state you couldn't reach, and why.
+
+Never commit the screenshots or post them to GitHub; the repo is public.
+
+## Feedback
+
+Small fixes go into the current ticket. Bigger or unrelated ones become a GitHub issue, after asking the user.

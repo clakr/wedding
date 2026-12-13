@@ -14,6 +14,16 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-13 (UI screenshot pass)
+
+The user asked for this workflow and accepted every recommendation in a grilling session; the how-to is in [ui-screenshots](../agents/ui-screenshots.md).
+
+- **Screenshot pass in the ticket flow (user's rule; extends the 2026-12-10 ticket flow).** Any change to what the admin or the website renders (routes, components, styles) gets a screenshot pass after the UI works and typecheck passes, before the code reviews. The order is: build, typecheck, screenshot pass and the user's feedback (repeated until they are happy), review, `/no-comments`, commit, settle open points, `/how`, then push and deploy with the user's go-ahead.
+- **What is captured:** every state a person can see, at desktop 1440×900 and mobile 390×844 (2× density), light mode only, from local `pnpm dev` with fictional data. States local dev can't reach (server unreachable, error and not-found screens, `Unauthorized`) are forced by request interception in the browser, never by changing app code.
+- **How it is shown:** a labelled HTML contact sheet in the scratchpad, opened in the in-app browser; never committed or posted to GitHub. A Sonnet subagent captures with the `personal` browse profile; the assistant checks the sheet before presenting it.
+- **Feedback:** small fixes go into the ticket; bigger or unrelated ones become a GitHub issue after asking the user.
+- **First pass:** the whole admin except the app shell (sidebar and user menu), which the user left out. Its feedback becomes one new issue, "Admin UI feedback", worked through with the normal ticket flow.
+
 ### 2026-12-13 (#8 Plus-one slots and editing Guests)
 
 - **#8 deployed and closed (user's go-ahead).** The deploy applied migration 0004; no backfill was needed. Production checks on the fictional test Invitation, all passing:
