@@ -20,10 +20,13 @@ interface Crumb {
 const invitations: Crumb = { text: "Invitations", link: { to: "/" } };
 const rsvps: Crumb = { text: "RSVPs", link: { to: "/rsvps", search: true } };
 
-export function AppBreadcrumbs() {
-  const crumbs = useMatches({
+export function AppBreadcrumbs({ only }: { only?: string }) {
+  const matched = useMatches({
     select: (matches): ReadonlyArray<Crumb> => {
       const leaf = matches.at(-1);
+      if (leaf?.routeId === "/$" || matches.some((match) => match.status === "notFound")) {
+        return [{ text: "Page not found" }];
+      }
       switch (leaf?.routeId) {
         case "/":
           return [{ text: invitations.text }];
@@ -48,6 +51,8 @@ export function AppBreadcrumbs() {
       }
     },
   });
+
+  const crumbs: ReadonlyArray<Crumb> = only === undefined ? matched : [{ text: only }];
 
   if (crumbs.length === 0) return null;
 
