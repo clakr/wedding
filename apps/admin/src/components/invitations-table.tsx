@@ -4,7 +4,9 @@ import {
   IconHash,
   IconLinkOff,
   IconRefresh,
+  IconSearch,
   IconUsers,
+  IconX,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -41,6 +43,7 @@ import { useMemo, useState } from "react";
 import type { LinkChanged, listInvitations } from "../admin-api";
 import { matchesAllTerms } from "../table-search";
 import { useClampedPage } from "../use-clamped-page";
+import { EmptyState } from "./empty-state";
 import { ListFooter } from "./list-footer";
 import { ariaSort, SortIcon } from "./sort-icon";
 import { TruncatedText } from "./truncated-text";
@@ -115,6 +118,7 @@ export function InvitationsTable({
   size,
   onPageChange,
   onSizeChange,
+  onClearSearch,
   websiteUrl,
   onLinkChanged,
 }: {
@@ -126,6 +130,7 @@ export function InvitationsTable({
   size: number;
   onPageChange: (page: number) => void;
   onSizeChange: (size: number) => void;
+  onClearSearch: () => void;
   websiteUrl: string;
   onLinkChanged: () => Promise<void>;
 }) {
@@ -147,6 +152,27 @@ export function InvitationsTable({
   const matches = table.getRowModel().rows;
   const { pageCount, currentPage } = useClampedPage({ total: matches.length, size, page, onPageChange });
   const rows = matches.slice((currentPage - 1) * size, currentPage * size);
+
+  if (matches.length === 0) {
+    return (
+      <>
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          0 of {invitations.length} Invitations
+        </p>
+        <EmptyState
+          icon={<IconSearch />}
+          title="No matches"
+          description={`No Invitations match "${query}".`}
+          action={
+            <Button variant="outline" onClick={onClearSearch}>
+              <IconX data-icon="inline-start" />
+              Clear search
+            </Button>
+          }
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -177,23 +203,15 @@ export function InvitationsTable({
           ))}
         </TableHeader>
         <TableBody>
-          {rows.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                No Invitations found.
-              </TableCell>
+          {rows.map((row) => (
+            <TableRow key={row.id}>
+              {row.getAllCells().map((cell) => (
+                <TableCell key={cell.id} className={cellClass[cell.column.id]}>
+                  <table.FlexRender cell={cell} />
+                </TableCell>
+              ))}
             </TableRow>
-          ) : (
-            rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id} className={cellClass[cell.column.id]}>
-                    <table.FlexRender cell={cell} />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          )}
+          ))}
         </TableBody>
       </Table>
       <ListFooter

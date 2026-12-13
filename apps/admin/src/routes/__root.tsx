@@ -57,7 +57,7 @@ function Layout() {
           <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-auto" />
           <AppBreadcrumbs />
         </header>
-        <div className="flex w-full flex-col gap-6 p-4">
+        <div className="flex w-full flex-1 flex-col gap-6 p-4">
           <Outlet />
         </div>
       </SidebarInset>

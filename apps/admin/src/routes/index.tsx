@@ -1,18 +1,20 @@
-import { IconPlugConnectedX, IconPlus } from "@tabler/icons-react";
-import { createFileRoute, Link, stripSearchParams, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
-import type { HistoryState } from "@tanstack/react-router";
+import { IconMailPlus, IconPlugConnectedX, IconPlus, IconRefresh } from "@tabler/icons-react";
+import { createFileRoute, Link, stripSearchParams, useNavigate, useRouter } from "@tanstack/react-router";
 import { Button } from "@wedding/ui/components/button";
 import { Field, FieldLabel } from "@wedding/ui/components/field";
 import { Input } from "@wedding/ui/components/input";
-import { toast } from "@wedding/ui/components/toast";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@wedding/ui/components/sheet";
+import { toast } from "@wedding/ui/components/toast";
 import * as Schema from "effect/Schema";
 import { useCallback, useId } from "react";
 import { listInvitations } from "../admin-api";
-import { LoadFailure } from "../components/load-failure";
+import { EmptyState } from "../components/empty-state";
 import { InvitationsTable } from "../components/invitations-table";
+import { LoadFailure } from "../components/load-failure";
 import { NewInvitationForm } from "../components/new-invitation-form";
 import { lenient, pageParam, searchQuery, sizeParam, sortParam } from "../table-search";
+import { useClampedPage } from "../use-clamped-page";
+import { useDismissSheet, sheetOpenedFromList } from "../use-dismiss-sheet";
 import { useListSearch } from "../use-list-search";
 import { Route as RootRoute } from "./__root";
 
@@ -41,19 +43,21 @@ export const Route = createFileRoute("/")({
 function InvitationsError() {
   const router = useRouter();
   return (
-    <LoadFailure
-      icon={<IconPlugConnectedX />}
-      title="Couldn't load the Invitations"
-      description="Something went wrong while loading the Invitations. Try again."
-      action={<Button onClick={() => void router.invalidate()}>Try again</Button>}
-    />
+    <main className="flex flex-1 flex-col">
+      <LoadFailure
+        icon={<IconPlugConnectedX />}
+        title="Couldn't load the Invitations"
+        description="Something went wrong while loading the Invitations. Try again."
+        action={
+          <Button onClick={() => void router.invalidate()}>
+            <IconRefresh data-icon="inline-start" />
+            Try again
+          </Button>
+        }
+      />
+    </main>
   );
 }
-
-const isOpenedFromList = Schema.is(Schema.Struct({ newInvitationFromList: Schema.Literal(true) }));
-
-/** Marks history state so closing the sheet can go Back; the router's `HistoryState` type can't be extended from this app. */
-const openedFromList = { newInvitationFromList: true } as HistoryState;
 
 function Invitations() {
   const invitations = Route.useLoaderData();
@@ -62,13 +66,18 @@ function Invitations() {
   const { websiteUrl } = RootRoute.useLoaderData();
   const navigate = useNavigate({ from: Route.fullPath });
   const router = useRouter();
-  const fromList = useLocation({ select: (location) => isOpenedFromList(location.state) });
   const searchId = useId();
+  const newInvitationLink = <Link to="/" search={(prev) => ({ ...prev, new: true })} state={sheetOpenedFromList} />;
   const update = useCallback(
     (change: (prev: typeof search) => typeof search) => void navigate({ search: change, replace: true }),
     [navigate],
   );
   const { query, changeQuery, changeSorting, changePage, changeSize } = useListSearch({ search, sort, update });
+  useClampedPage({ total: invitations.length, size: search.size, page: search.page, onPageChange: changePage });
+
+  const { fromList, dismiss: dismissSheet } = useDismissSheet(() =>
+    navigate({ search: (prev) => ({ ...prev, new: undefined }), replace: true }),
+  );
 
   const closeSheet = async ({ listed }: { listed: boolean }) => {
     if (fromList && listed) {
@@ -85,40 +94,49 @@ function Invitations() {
 
   const refresh = useCallback(() => router.invalidate(), [router]);
 
-  const dismissSheet = () => {
-    if (fromList) router.history.back();
-    else void navigate({ search: (prev) => ({ ...prev, new: undefined }), replace: true });
-  };
 
   return (
-    <main className="flex flex-col gap-4">
+    <main className="flex flex-1 flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-lg font-medium">Invitations</h1>
-        <Button
-          render={
-            <Link to="/" search={(prev) => ({ ...prev, new: true })} state={openedFromList} />
-          }
-        >
+        <Button render={newInvitationLink}>
           <IconPlus data-icon="inline-start" />
           New Invitation
         </Button>
       </div>
-      <Field>
-        <FieldLabel htmlFor={searchId}>Search by label or Guest name</FieldLabel>
-        <Input id={searchId} type="search" value={query} onValueChange={changeQuery} />
-      </Field>
-      <InvitationsTable
-        invitations={invitations}
-        query={query}
-        sorting={sort.toSorting(search.sort)}
-        onSortingChange={changeSorting}
-        page={search.page}
-        size={search.size}
-        onPageChange={changePage}
-        onSizeChange={changeSize}
-        websiteUrl={websiteUrl}
-        onLinkChanged={refresh}
-      />
+      {invitations.length === 0 ? (
+        <EmptyState
+          icon={<IconMailPlus />}
+          title="No Invitations yet"
+          description="Create the first Invitation to give its Guests a Personal link."
+          action={
+            <Button render={newInvitationLink}>
+              <IconPlus data-icon="inline-start" />
+              New Invitation
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <Field>
+            <FieldLabel htmlFor={searchId}>Search by label or Guest name</FieldLabel>
+            <Input id={searchId} type="search" value={query} onValueChange={changeQuery} />
+          </Field>
+          <InvitationsTable
+            invitations={invitations}
+            query={query}
+            sorting={sort.toSorting(search.sort)}
+            onSortingChange={changeSorting}
+            page={search.page}
+            size={search.size}
+            onPageChange={changePage}
+            onSizeChange={changeSize}
+            websiteUrl={websiteUrl}
+            onLinkChanged={refresh}
+            onClearSearch={() => changeQuery("")}
+          />
+        </>
+      )}
       <Sheet
         open={creating === true}
         onOpenChange={(open) => {

@@ -1,4 +1,4 @@
-import { IconHistory } from "@tabler/icons-react";
+import { IconHistory, IconSearch, IconX } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 import {
   columnFilteringFeature,
@@ -23,6 +23,8 @@ import { useMemo } from "react";
 import type { listRsvps } from "../admin-api";
 import { matchesAllTerms } from "../table-search";
 import { useClampedPage } from "../use-clamped-page";
+import { sheetOpenedFromList } from "../use-dismiss-sheet";
+import { EmptyState } from "./empty-state";
 import { ListFooter } from "./list-footer";
 import { ariaSort, SortIcon } from "./sort-icon";
 
@@ -61,7 +63,14 @@ const columns = helper.columns([
         variant="link"
         size="sm"
         className="-ml-2"
-        render={<Link to="/rsvps/$invitationId" params={{ invitationId: row.original.invitationId }} />}
+        render={
+          <Link
+            to="/rsvps/$invitationId"
+            params={{ invitationId: row.original.invitationId }}
+            search={(prev) => prev}
+            state={sheetOpenedFromList}
+          />
+        }
       >
         <IconHistory data-icon="inline-start" />
         {row.original.label}
@@ -91,6 +100,7 @@ export function RsvpsTable({
   size,
   onPageChange,
   onSizeChange,
+  onClearSearch,
 }: {
   guests: ReadonlyArray<GuestRsvpEntry>;
   query: string;
@@ -100,6 +110,7 @@ export function RsvpsTable({
   size: number;
   onPageChange: (page: number) => void;
   onSizeChange: (size: number) => void;
+  onClearSearch: () => void;
 }) {
   const data = useMemo(() => [...guests], [guests]);
   const table = useTable({
@@ -117,6 +128,27 @@ export function RsvpsTable({
   const matches = table.getRowModel().rows;
   const { pageCount, currentPage } = useClampedPage({ total: matches.length, size, page, onPageChange });
   const rows = matches.slice((currentPage - 1) * size, currentPage * size);
+
+  if (matches.length === 0) {
+    return (
+      <>
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          0 of {guests.length} Guests
+        </p>
+        <EmptyState
+          icon={<IconSearch />}
+          title="No matches"
+          description={`No Guests match "${query}".`}
+          action={
+            <Button variant="outline" onClick={onClearSearch}>
+              <IconX data-icon="inline-start" />
+              Clear search
+            </Button>
+          }
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -147,23 +179,15 @@ export function RsvpsTable({
           ))}
         </TableHeader>
         <TableBody>
-          {rows.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                No Guests found.
-              </TableCell>
+          {rows.map((row) => (
+            <TableRow key={row.id}>
+              {row.getAllCells().map((cell) => (
+                <TableCell key={cell.id} className={cell.column.id === "dietary" ? "whitespace-normal" : undefined}>
+                  <table.FlexRender cell={cell} />
+                </TableCell>
+              ))}
             </TableRow>
-          ) : (
-            rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id} className={cell.column.id === "dietary" ? "whitespace-normal" : undefined}>
-                    <table.FlexRender cell={cell} />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          )}
+          ))}
         </TableBody>
       </Table>
       <ListFooter

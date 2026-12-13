@@ -1,5 +1,5 @@
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@wedding/ui/components/empty";
 import type { ReactNode } from "react";
+import { EmptyState } from "./empty-state";
 
 export function LoadFailure({
   icon,
@@ -13,15 +13,6 @@ export function LoadFailure({
   action: ReactNode;
 }) {
   return (
-    <main className="flex flex-col gap-4">
-      <Empty className="border">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">{icon}</EmptyMedia>
-          <EmptyTitle>{title}</EmptyTitle>
-          <EmptyDescription>{description}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>{action}</EmptyContent>
-      </Empty>
-    </main>
+    <EmptyState icon={icon} title={title} description={description} action={action} bordered={false} />
   );
 }

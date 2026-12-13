@@ -1,4 +1,4 @@
-import { IconMailOff, IconPlugConnectedX, IconPlus, IconUserPlus } from "@tabler/icons-react";
+import { IconMail, IconMailOff, IconPlugConnectedX, IconPlus, IconRefresh, IconUserPlus } from "@tabler/icons-react";
 import {
   createFileRoute,
   Link,
@@ -54,21 +54,35 @@ function InvitationGuestsError({ error }: ErrorComponentProps) {
   const router = useRouter();
   if (isNotFound(error)) {
     return (
-      <LoadFailure
-        icon={<IconMailOff />}
-        title="Invitation not found"
-        description="There's no Invitation at this address. It may have been removed."
-        action={<Button render={<Link to="/" />}>See the Invitations</Button>}
-      />
+      <main className="flex flex-1 flex-col">
+        <LoadFailure
+          icon={<IconMailOff />}
+          title="Invitation not found"
+          description="There's no Invitation at this address. It may have been removed."
+          action={
+            <Button render={<Link to="/" />}>
+              <IconMail data-icon="inline-start" />
+              See the Invitations
+            </Button>
+          }
+        />
+      </main>
     );
   }
   return (
-    <LoadFailure
-      icon={<IconPlugConnectedX />}
-      title="Couldn't load the Guests"
-      description="Something went wrong while loading this Invitation's Guests. Try again."
-      action={<Button onClick={() => void router.invalidate()}>Try again</Button>}
-    />
+    <main className="flex flex-1 flex-col">
+      <LoadFailure
+        icon={<IconPlugConnectedX />}
+        title="Couldn't load the Guests"
+        description="Something went wrong while loading this Invitation's Guests. Try again."
+        action={
+          <Button onClick={() => void router.invalidate()}>
+            <IconRefresh data-icon="inline-start" />
+            Try again
+          </Button>
+        }
+      />
+    </main>
   );
 }
 

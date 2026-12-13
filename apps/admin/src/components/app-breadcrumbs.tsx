@@ -18,7 +18,7 @@ interface Crumb {
 }
 
 const invitations: Crumb = { text: "Invitations", link: { to: "/" } };
-const rsvps: Crumb = { text: "RSVPs", link: { to: "/rsvps" } };
+const rsvps: Crumb = { text: "RSVPs", link: { to: "/rsvps", search: true } };
 
 export function AppBreadcrumbs() {
   const crumbs = useMatches({
@@ -37,7 +37,7 @@ export function AppBreadcrumbs() {
             { text: "Edit Guests" },
           ];
         }
-        case "/rsvps/":
+        case "/rsvps":
           return [{ text: rsvps.text }];
         case "/rsvps/$invitationId": {
           const label = leaf.loaderData?.label;
