@@ -15,6 +15,8 @@ import {
   globalFilteringFeature,
   metaHelper,
   rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
   useTable,
   type FilterFn,
@@ -38,6 +40,8 @@ import * as DateTime from "effect/DateTime";
 import { useMemo, useState } from "react";
 import type { LinkChanged, listInvitations } from "../admin-api";
 import { matchesAllTerms } from "../table-search";
+import { useClampedPage } from "../use-clamped-page";
+import { ListFooter } from "./list-footer";
 import { ariaSort, SortIcon } from "./sort-icon";
 import { TruncatedText } from "./truncated-text";
 import { CancelLinkDialog, ReissueLinkDialog } from "./personal-link-dialogs";
@@ -50,6 +54,7 @@ const features = tableFeatures({
   globalFilteringFeature,
   sortedRowModel: createSortedRowModel(),
   filteredRowModel: createFilteredRowModel(),
+  sortFns: { text: sortFn_text, alphanumeric: sortFn_alphanumeric },
   tableMeta: metaHelper<{ websiteUrl: string; onLinkChanged: () => Promise<void> }>(),
 });
 
@@ -106,6 +111,10 @@ export function InvitationsTable({
   query,
   sorting,
   onSortingChange,
+  page,
+  size,
+  onPageChange,
+  onSizeChange,
   websiteUrl,
   onLinkChanged,
 }: {
@@ -113,6 +122,10 @@ export function InvitationsTable({
   query: string;
   sorting: SortingState;
   onSortingChange: (updater: Updater<SortingState>) => void;
+  page: number;
+  size: number;
+  onPageChange: (page: number) => void;
+  onSizeChange: (size: number) => void;
   websiteUrl: string;
   onLinkChanged: () => Promise<void>;
 }) {
@@ -131,12 +144,14 @@ export function InvitationsTable({
     enableSortingRemoval: false,
     enableMultiSort: false,
   });
-  const rows = table.getRowModel().rows;
+  const matches = table.getRowModel().rows;
+  const { pageCount, currentPage } = useClampedPage({ total: matches.length, size, page, onPageChange });
+  const rows = matches.slice((currentPage - 1) * size, currentPage * size);
 
   return (
     <>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        {rows.length} of {invitations.length} Invitations
+        {matches.length} of {invitations.length} Invitations
       </p>
       <Table>
         <TableHeader>
@@ -181,6 +196,14 @@ export function InvitationsTable({
           )}
         </TableBody>
       </Table>
+      <ListFooter
+        noun="Invitations"
+        total={matches.length}
+        page={currentPage}
+        pageCount={pageCount}
+        size={size}
+        onSizeChange={onSizeChange}
+      />
     </>
   );
 }

@@ -48,3 +48,22 @@ export const pageParam = {
     return Number.isInteger(page) && page >= 1 ? page : 1;
   }),
 };
+
+export const PAGE_SIZES = [10, 20, 50] as const;
+
+export const DEFAULT_PAGE_SIZE = 20;
+
+export const sizeParam = {
+  default: DEFAULT_PAGE_SIZE,
+  schema: lenient(Schema.Number, (value) => {
+    const size = typeof value === "string" || typeof value === "number" ? Number(value) : Number.NaN;
+    return PAGE_SIZES.find((option) => option === size) ?? DEFAULT_PAGE_SIZE;
+  }),
+};
+
+export const pageCountOf = (total: number, size: number) => Math.max(1, Math.ceil(total / size));
+
+export const pageRange = (total: number, page: number, size: number) => ({
+  start: (page - 1) * size + 1,
+  end: Math.min(page * size, total),
+});

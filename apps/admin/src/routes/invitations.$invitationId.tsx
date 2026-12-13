@@ -13,7 +13,7 @@ import { InvitationNotFound } from "@wedding/domain/invitation/invitation-not-fo
 import { Button } from "@wedding/ui/components/button";
 import { toast } from "@wedding/ui/components/toast";
 import * as Schema from "effect/Schema";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   addGuest,
   allowPlusOneSlot,
@@ -30,6 +30,7 @@ import { GuestsFooter } from "../components/guests-footer";
 import { GUESTS_PAGE_SIZE, guestRows, GuestsTable, type Guest } from "../components/guests-table";
 import { LoadFailure } from "../components/load-failure";
 import { pageParam } from "../table-search";
+import { useClampedPage } from "../use-clamped-page";
 
 const SearchParams = Schema.Struct({ page: pageParam.schema });
 
@@ -87,19 +88,13 @@ function InvitationGuests() {
   const refresh = () => router.invalidate();
 
   const rows = guestRows(guests, openPlusOneSlots);
-  const pageCount = Math.max(1, Math.ceil(rows.length / GUESTS_PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-
   const goToPage = useCallback(
     (next: number) => {
       void navigate({ search: (prev) => ({ ...prev, page: next }), replace: true });
     },
     [navigate],
   );
-
-  useEffect(() => {
-    if (page !== currentPage) goToPage(currentPage);
-  }, [page, currentPage, goToPage]);
+  const { currentPage } = useClampedPage({ total: rows.length, size: GUESTS_PAGE_SIZE, page, onPageChange: goToPage });
 
   const openRename = useCallback((guest: Guest) => setDialog({ kind: "rename", guest }), []);
   const openRemove = useCallback((guest: Guest) => setDialog({ kind: "remove", guest }), []);
@@ -157,7 +152,7 @@ function InvitationGuests() {
         onRemove={openRemove}
         onWithdraw={openWithdraw}
       />
-      <GuestsFooter invitationId={invitationId} people={people} page={currentPage} />
+      <GuestsFooter people={people} page={currentPage} />
 
       <GuestNameDialog
         open={dialog?.kind === "add"}

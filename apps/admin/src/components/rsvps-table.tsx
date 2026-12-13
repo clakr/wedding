@@ -7,6 +7,8 @@ import {
   createSortedRowModel,
   globalFilteringFeature,
   rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
   useTable,
   type FilterFn,
@@ -20,6 +22,8 @@ import * as DateTime from "effect/DateTime";
 import { useMemo } from "react";
 import type { listRsvps } from "../admin-api";
 import { matchesAllTerms } from "../table-search";
+import { useClampedPage } from "../use-clamped-page";
+import { ListFooter } from "./list-footer";
 import { ariaSort, SortIcon } from "./sort-icon";
 
 export type GuestRsvpEntry = Awaited<ReturnType<typeof listRsvps>>["guests"][number];
@@ -30,6 +34,7 @@ const features = tableFeatures({
   globalFilteringFeature,
   sortedRowModel: createSortedRowModel(),
   filteredRowModel: createFilteredRowModel(),
+  sortFns: { text: sortFn_text, alphanumeric: sortFn_alphanumeric },
 });
 
 const answerText = (entry: GuestRsvpEntry) =>
@@ -82,11 +87,19 @@ export function RsvpsTable({
   query,
   sorting,
   onSortingChange,
+  page,
+  size,
+  onPageChange,
+  onSizeChange,
 }: {
   guests: ReadonlyArray<GuestRsvpEntry>;
   query: string;
   sorting: SortingState;
   onSortingChange: (updater: Updater<SortingState>) => void;
+  page: number;
+  size: number;
+  onPageChange: (page: number) => void;
+  onSizeChange: (size: number) => void;
 }) {
   const data = useMemo(() => [...guests], [guests]);
   const table = useTable({
@@ -101,12 +114,14 @@ export function RsvpsTable({
     enableSortingRemoval: false,
     enableMultiSort: false,
   });
-  const rows = table.getRowModel().rows;
+  const matches = table.getRowModel().rows;
+  const { pageCount, currentPage } = useClampedPage({ total: matches.length, size, page, onPageChange });
+  const rows = matches.slice((currentPage - 1) * size, currentPage * size);
 
   return (
     <>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        {rows.length} of {guests.length} Guests
+        {matches.length} of {guests.length} Guests
       </p>
       <Table>
         <TableHeader>
@@ -151,6 +166,14 @@ export function RsvpsTable({
           )}
         </TableBody>
       </Table>
+      <ListFooter
+        noun="Guests"
+        total={matches.length}
+        page={currentPage}
+        pageCount={pageCount}
+        size={size}
+        onSizeChange={onSizeChange}
+      />
     </>
   );
 }

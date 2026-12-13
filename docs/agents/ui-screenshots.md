@@ -39,7 +39,7 @@ For each changed screen, every state a person can see:
 
 Leave out hover and focus unless our own code styles them.
 
-Force states that local dev can't reach (server unreachable, route error screen, not found, `Unauthorized`) by intercepting or faking requests in the browser. Don't change app code to reach a state.
+Force states that local dev can't reach (server unreachable, route error screen, not found, `Unauthorized`) by intercepting or faking requests in the browser. When in-page faking can't reach a request (the admin's API client keeps its own `fetch`), a throwaway local proxy in the scratchpad may sit between the browser and the dev server and rewrite only the responses being forced. Don't change app code to reach a state, and never commit the proxy.
 
 ## Framing
 
