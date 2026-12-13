@@ -22,6 +22,7 @@ import {
   type SortingState,
   type Updater,
 } from "@tanstack/react-table";
+import { Badge } from "@wedding/ui/components/badge";
 import { Button } from "@wedding/ui/components/button";
 import {
   DropdownMenu,
@@ -31,12 +32,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@wedding/ui/components/dropdown-menu";
+import { toast } from "@wedding/ui/components/toast";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@wedding/ui/components/table";
 import * as DateTime from "effect/DateTime";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { LinkChanged, listInvitations } from "../admin-api";
 import { matchesAllTerms } from "../table-search";
 import { ariaSort, SortIcon } from "./sort-icon";
+import { TruncatedText } from "./truncated-text";
 import { CancelLinkDialog, ReissueLinkDialog } from "./personal-link-dialogs";
 
 type InvitationEntry = Awaited<ReturnType<typeof listInvitations>>[number];
@@ -59,14 +62,25 @@ const byGuestCount: SortFn<typeof features, InvitationEntry> = (a, b) =>
 
 const createdFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
+const cellClass: Record<string, string | undefined> = {
+  label: "max-w-40 lg:max-w-64",
+  guests: "max-w-48 lg:max-w-80",
+  actions: "text-right",
+};
+
 const helper = createColumnHelper<typeof features, InvitationEntry>();
 
 const columns = helper.columns([
-  helper.accessor("label", { id: "label", header: "Label" }),
+  helper.accessor("label", {
+    id: "label",
+    header: "Label",
+    cell: (info) => <TruncatedText>{info.getValue()}</TruncatedText>,
+  }),
   helper.accessor((entry) => entry.guests.join(", "), {
     id: "guests",
     header: "Guests",
     sortFn: byGuestCount,
+    cell: (info) => <TruncatedText>{info.getValue()}</TruncatedText>,
   }),
   helper.accessor((entry) => DateTime.toEpochMillis(entry.createdAt), {
     id: "created",
@@ -158,7 +172,7 @@ export function InvitationsTable({
             rows.map((row) => (
               <TableRow key={row.id}>
                 {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id} className={cell.column.id === "actions" ? "text-right" : undefined}>
+                  <TableCell key={cell.id} className={cellClass[cell.column.id]}>
                     <table.FlexRender cell={cell} />
                   </TableCell>
                 ))}
@@ -171,14 +185,6 @@ export function InvitationsTable({
   );
 }
 
-type RowStatus = "copied" | "failed" | "pending";
-
-const statusText: Record<RowStatus, string> = {
-  copied: "Copied",
-  failed: "Couldn't copy",
-  pending: "Changed; it may take a moment to show",
-};
-
 function RowActions({
   entry,
   websiteUrl,
@@ -189,29 +195,21 @@ function RowActions({
   onLinkChanged: () => Promise<void>;
 }) {
   const { link } = entry;
-  const [status, setStatus] = useState<RowStatus | undefined>(undefined);
   const [dialog, setDialog] = useState<"cancel" | "reissue" | undefined>(undefined);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  const show = (next: RowStatus, ms: number) => {
-    setStatus(next);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setStatus(undefined), ms);
-  };
 
   const copy = async (current: string, path: "rsvp" | "hashtag") => {
     const url = new URL(`/${path}/${current}`, websiteUrl).href;
     try {
       await navigator.clipboard.writeText(url);
-      show("copied", 2000);
+      toast.success("Copied");
     } catch {
       window.prompt("Copy the link:", url);
-      show("failed", 2000);
+      toast.error("Couldn't copy");
     }
   };
 
   const changed = async ({ listed }: LinkChanged) => {
-    if (!listed) show("pending", 5000);
+    if (!listed) toast.info("Changed; it may take a moment to show");
     await onLinkChanged();
   };
 
@@ -224,9 +222,12 @@ function RowActions({
 
   return (
     <div className="flex items-center justify-end gap-2">
-      <span role="status" className="text-xs text-muted-foreground">
-        {status === undefined ? (link._tag === "Cancelled" ? "Link cancelled" : "") : statusText[status]}
-      </span>
+      {link._tag === "Cancelled" && (
+        <Badge variant="destructive">
+          <IconLinkOff data-icon="inline-start" />
+          Link cancelled
+        </Badge>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${entry.label}`} />}>
           <IconDots />

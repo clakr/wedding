@@ -103,6 +103,7 @@ function GuestNameForm({ initialName, hint, submit, pending, failure, save, onOp
           {(field) => (
             <Field data-invalid={invalid(field.state.meta.errors)}>
               <FieldLabel htmlFor={nameId}>Name</FieldLabel>
+              <FieldDescription>{hint}</FieldDescription>
               <Input
                 id={nameId}
                 value={field.state.value}
@@ -111,7 +112,6 @@ function GuestNameForm({ initialName, hint, submit, pending, failure, save, onOp
                 aria-invalid={invalid(field.state.meta.errors)}
                 autoFocus
               />
-              <FieldDescription>{hint}</FieldDescription>
               <FieldError errors={issuesOf(field.state.meta.errors)} />
             </Field>
           )}

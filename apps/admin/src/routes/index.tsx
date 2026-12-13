@@ -5,6 +5,7 @@ import type { SortingState, Updater } from "@tanstack/react-table";
 import { Button } from "@wedding/ui/components/button";
 import { Field, FieldError, FieldLabel } from "@wedding/ui/components/field";
 import { Input } from "@wedding/ui/components/input";
+import { toast } from "@wedding/ui/components/toast";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@wedding/ui/components/sheet";
 import * as Schema from "effect/Schema";
 import { useCallback, useId, useState } from "react";
@@ -24,14 +25,11 @@ const SearchParams = Schema.Struct({
   new: lenient(Schema.UndefinedOr(Schema.Literal(true)), (value) =>
     value === true || value === "true" ? true : undefined,
   ),
-  created: lenient(Schema.UndefinedOr(Schema.Literal(true)), (value) =>
-    value === true || value === "true" ? true : undefined,
-  ),
 });
 
 export const Route = createFileRoute("/")({
   validateSearch: Schema.toStandardSchemaV1(SearchParams),
-  search: { middlewares: [stripSearchParams({ ...defaultSearch, new: undefined, created: undefined })] },
+  search: { middlewares: [stripSearchParams({ ...defaultSearch, new: undefined })] },
   loader: () => listInvitations(),
   component: Invitations,
   errorComponent: InvitationsError,
@@ -59,7 +57,7 @@ const openedFromList = { newInvitationFromList: true } as HistoryState;
 
 function Invitations() {
   const invitations = Route.useLoaderData();
-  const { q, sort: sortBy, new: creating, created } = Route.useSearch();
+  const { q, sort: sortBy, new: creating } = Route.useSearch();
   const { websiteUrl } = RootRoute.useLoaderData();
   const navigate = useNavigate({ from: Route.fullPath });
   const router = useRouter();
@@ -83,10 +81,11 @@ function Invitations() {
       router.history.back();
     } else {
       await navigate({
-        search: (prev) => ({ ...prev, new: undefined, created: listed ? prev.created : true }),
+        search: (prev) => ({ ...prev, new: undefined }),
         replace: true,
       });
     }
+    if (!listed) toast.info("The Invitation was created; it may take a moment to appear.");
     await router.invalidate();
   };
 
@@ -114,11 +113,6 @@ function Invitations() {
         <FieldLabel htmlFor={searchId}>Search by label or Guest name</FieldLabel>
         <Input id={searchId} type="search" value={query} onValueChange={search} />
       </Field>
-      {created && (
-        <p className="text-xs text-muted-foreground">
-          The Invitation was created; it may take a moment to appear.
-        </p>
-      )}
       <InvitationsTable
         invitations={invitations}
         query={query}

@@ -9,6 +9,7 @@ import {
 } from "@wedding/ui/components/alert-dialog";
 import { Button } from "@wedding/ui/components/button";
 import { FieldError } from "@wedding/ui/components/field";
+import { toast } from "@wedding/ui/components/toast";
 import { useRef, useState, type ReactNode } from "react";
 
 export function ConfirmChange({
@@ -20,6 +21,8 @@ export function ConfirmChange({
   confirm,
   pending,
   failure,
+  failureAs = "inline",
+  container,
   run,
 }: {
   open: boolean;
@@ -30,6 +33,8 @@ export function ConfirmChange({
   confirm: string;
   pending: string;
   failure: string;
+  failureAs?: "inline" | "toast";
+  container?: Element;
   run: () => Promise<void>;
 }) {
   const [running, setRunning] = useState(false);
@@ -41,7 +46,8 @@ export function ConfirmChange({
     try {
       await run();
     } catch {
-      setFailed(true);
+      if (failureAs === "toast") toast.error(failure);
+      else setFailed(true);
     } finally {
       setRunning(false);
     }
@@ -50,6 +56,7 @@ export function ConfirmChange({
   return (
     <AlertDialog
       open={open}
+      container={container}
       onOpenChange={(next) => {
         if (running) return;
         if (!next) setFailed(false);

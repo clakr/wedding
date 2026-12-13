@@ -1,12 +1,11 @@
 import {
-  IconArrowLeft,
   IconPencil,
   IconPlus,
   IconTrash,
   IconUserMinus,
   IconUserPlus,
 } from "@tabler/icons-react";
-import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { INVITATION_CAPACITY } from "@wedding/domain/invitation/guest";
 import { InvitationId } from "@wedding/domain/invitation/invitation.id";
 import { InvitationNotFound } from "@wedding/domain/invitation/invitation-not-found.rejection";
@@ -48,10 +47,6 @@ const isNotFound = Schema.is(InvitationNotFound);
 function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="flex flex-col gap-4">
-      <Button variant="ghost" size="sm" className="-ml-2 self-start" render={<Link to="/" />}>
-        <IconArrowLeft data-icon="inline-start" />
-        All Invitations
-      </Button>
       <h1 className="text-lg font-medium">{title}</h1>
       {children}
     </main>

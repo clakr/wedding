@@ -1,11 +1,14 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
+import { Separator } from "@wedding/ui/components/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@wedding/ui/components/sidebar";
+import { Toaster } from "@wedding/ui/components/toast";
 import globalsCss from "@wedding/ui/globals.css?url";
 import { env } from "cloudflare:workers";
 import type { ReactNode } from "react";
 import { IDENTITY_HEADER } from "../access";
+import { AppBreadcrumbs } from "../components/app-breadcrumbs";
 import { AppSidebar } from "../components/app-sidebar";
 
 const getAdminContext = createServerFn().handler(() => ({
@@ -49,13 +52,16 @@ function Layout() {
     <SidebarProvider>
       <AppSidebar email={email} />
       <SidebarInset>
-        <header className="flex h-12 shrink-0 items-center gap-2 px-4">
+        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1" />
+          <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-auto" />
+          <AppBreadcrumbs />
         </header>
-        <div className="flex w-full flex-col gap-6 p-4 pt-0">
+        <div className="flex w-full flex-col gap-6 p-4">
           <Outlet />
         </div>
       </SidebarInset>
+      <Toaster />
     </SidebarProvider>
   );
 }

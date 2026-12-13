@@ -33,6 +33,10 @@ The user asked for this workflow and accepted every recommendation in a grilling
   - Long labels and Guest names are cut off with "…" and a tooltip; on mobile the table still scrolls sideways (INV-02).
   - Breadcrumbs beside the sidebar button on every admin page, after shadcn's sidebar-01 header; mobile shows only the last part.
   - The assistant's report that the row menu ran off the screen on mobile (INV-10) was wrong; it was the table scrolling sideways.
+  - After the first fixes: the "← All Invitations" link on Edit Guests is removed (breadcrumbs replace it; on mobile the way back is the sidebar or the browser). Guest chips use the theme's mira `ComboboxChip` look (small radius, muted background, no border), not the pill the assistant first built from the Shopify reference.
+  - Judgment calls the user accepted: the label crumb on Edit Guests links to the list filtered by that label; `?created=true` is gone, replaced by a toast; the "already created" toast keeps a "See the Invitations" action; only cancel and reissue failures became toasts (Edit Guests keeps inline errors); the header is h-16 as in sidebar-01; a Guest name typed but not added is ignored on create; the search inputs keep no hint.
+  - A suspected ui-sdk tooltip bug turned out to be by design (a role-less `<span>` isn't named by its text); nothing was filed. The app uses `type="label"`, as ui-sdk's truncation example does.
+  - Open for the Edit Guests pass: in its Rename and Add dialogs, the first Cancel click after a validation error is lost, because the error clears on blur and the buttons move. The New Invitation Edit dialog was fixed by not validating on blur.
 
 ### 2026-12-13 (#8 Plus-one slots and editing Guests)
 
