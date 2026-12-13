@@ -16,6 +16,15 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 
 ### 2026-12-13 (#8 Plus-one slots and editing Guests)
 
+- **#8 deployed and closed (user's go-ahead).** The deploy applied migration 0004; no backfill was needed. Production checks on the fictional test Invitation, all passing:
+  - The Invitations list and `/rsvp` show its 3 Guests from the new Guest rows. A valid post saved, so the Invitation stored before #8 still loads.
+  - A post without the `shown` field gets 409 "The Guests on your Invitation changed".
+  - Admin allowed a slot. The form named it, and it became Guest `.4` with an editable name.
+  - After the plus-one was renamed in admin, posting the old page got 409, and the form came back with the new name.
+  - Removing the plus-one dropped it from the headcounts, and history shows it as "(removed)". The "Open Plus-one slots" card showed 1 after another slot was allowed.
+  - Withdrawing that slot left the test Invitation with 3 Guests and no slots. It keeps a "Prod check for #8" message and the new RSVPs.
+  - The admin Access session had expired; the user signed in again.
+
 Process:
 - **`/how` only once the ticket is settled (user's rule; supersedes the timing in the 2026-12-10 ticket flow).** The order is: build, review, `/no-comments`, commit, settle every open point with the user, then `/how`, then push and deploy with the user's go-ahead. The assistant ran `/how` for #7 and #8 while points were still open, and asked whether the session was settled only after it.
 
