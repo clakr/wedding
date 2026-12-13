@@ -22,7 +22,17 @@ The user asked for this workflow and accepted every recommendation in a grilling
 - **What is captured:** every state a person can see, at desktop 1440×900 and mobile 390×844 (2× density), light mode only, from local `pnpm dev` with fictional data. States local dev can't reach (server unreachable, error and not-found screens, `Unauthorized`) are forced by request interception in the browser, never by changing app code.
 - **How it is shown:** a labelled HTML contact sheet in the scratchpad, opened in the in-app browser; never committed or posted to GitHub. A Sonnet subagent captures with the `personal` browse profile; the assistant checks the sheet before presenting it.
 - **Feedback:** small fixes go into the ticket; bigger or unrelated ones become a GitHub issue after asking the user.
-- **First pass:** the whole admin except the app shell (sidebar and user menu), which the user left out. Its feedback becomes one new issue, "Admin UI feedback", worked through with the normal ticket flow.
+- **Per feature, not one pass (user's rule, after the first pass).** Passes and their feedback go one feature at a time, one page per feature. After the fixes, the feature's page shows only the states the user gave feedback on, as they look now. The user started with the Invitations list (INV).
+- **First pass (superseded by the line above for how feedback is gathered):** the whole admin except the app shell (sidebar and user menu), which the user left out. Its feedback was to become one new issue, "Admin UI feedback"; the user then chose to fix it in the same session instead, without an issue.
+- **Clean-up:** once a feature is settled, its screenshot page is deleted and the local server stopped (user's rule).
+- **INV feedback (user's picks, from options the assistant put to them):**
+  - Failure, copy and "may take a moment" messages (INV-13, 16, 17, 21, 22, 30, 31, 32) become ui-sdk toasts in place of inline text. The New Invitation sheet stays open when creating fails.
+  - A cancelled link shows as a destructive badge with a link-off icon, not plain text (INV-18).
+  - In every admin form, hints sit under the label and errors under the input (INV-23).
+  - Guests in the New Invitation form: one name input; saved Guests show as chips below it (like Shopify's tags), each with Edit and Delete, both opening a dialog (INV-26, after ui-sdk's Combobox "Multiple" example).
+  - Long labels and Guest names are cut off with "…" and a tooltip; on mobile the table still scrolls sideways (INV-02).
+  - Breadcrumbs beside the sidebar button on every admin page, after shadcn's sidebar-01 header; mobile shows only the last part.
+  - The assistant's report that the row menu ran off the screen on mobile (INV-10) was wrong; it was the table scrolling sideways.
 
 ### 2026-12-13 (#8 Plus-one slots and editing Guests)
 

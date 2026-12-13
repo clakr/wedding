@@ -45,14 +45,16 @@ One screenshot of the viewport per state. Add a full-page shot when the content 
 
 ## Contact sheet
 
-Build one HTML page in the session scratchpad and open it in the in-app browser (`browser.tabs.open({ path })`).
+Work one feature at a time (for example the Invitations list with its dialogs and form), and build one HTML page per feature in the session scratchpad. The in-app browser only opens workspace files, so serve the folder on `127.0.0.1` and open that URL.
 
-- Group by screen. Each state is one row: its label, then desktop and mobile side by side.
-- Labels are `<SCREEN>-<nn> <screen>: <state>`, for example `INV-07 New Invitation: label too long`, so the user can reply by label.
+- Each state is one row: its label, then desktop and mobile side by side.
+- Labels are `<FEATURE>-<nn> <screen>: <state>`, for example `INV-07 New Invitation: label too long`, so the user can reply by label.
 - Note any state you couldn't reach, and why.
 
 Never commit the screenshots or post them to GitHub; the repo is public.
 
 ## Feedback
 
-Small fixes go into the current ticket. Bigger or unrelated ones become a GitHub issue, after asking the user.
+- Small fixes go into the current ticket. Bigger or unrelated ones become a GitHub issue, after asking the user.
+- After the fixes, replace the feature's page with only the states the user gave feedback on, as they look now, under the same labels. Add any new state a fix introduces (for example a new dialog) with a new label.
+- Once the user has settled the feature, delete its page and screenshots and stop the local server that served them.
