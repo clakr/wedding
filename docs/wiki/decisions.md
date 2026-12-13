@@ -33,6 +33,8 @@ The user asked for this workflow and accepted every recommendation in a grilling
   - The Guests table pages at 10 rows, page in the URL, after reui's `c-pagination-12` without the rows-per-page select: range on the left, first/previous/next/last icons on the right.
   - The Plus-one and "Not named yet" badges sit right after the name.
   - Judgment calls the user accepted: the empty-state wording; page changes replace the URL instead of adding history, and an out-of-range page goes to the last page; disabled buttons with tooltips use a small admin wrapper (`blocked-button.tsx`, `aria-disabled`); unusable pagination ends stay visible but disabled; the fictional "Fulton full house" dev Invitation.
+- **Pagination where lists grow (user's rule, after GST).** The Invitations list (INV), the RSVPs list (RSV) and RSVP history (HIS) get pagination in the same footer pattern as Edit Guests. The index pages (INV, RSV) add a rows-per-page select, kept in the URL. INV gets it during the RSV pass. Assistant's calls the user accepted: options 10/20/50 with 20 as the default; HIS has no select and pages at 10, like Edit Guests.
+- **GST settled (user's word).** Committed as `dd4507c`.
 - **`/how` is for domain tickets only (user's rule; narrows the 2026-12-10 ticket flow).** UI-only work such as these screenshot passes skips it. INV had no `/how`.
 - **INV feedback (user's picks, from options the assistant put to them):**
   - Failure, copy and "may take a moment" messages (INV-13, 16, 17, 21, 22, 30, 31, 32) become ui-sdk toasts in place of inline text. The New Invitation sheet stays open when creating fails.
