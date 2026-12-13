@@ -6,6 +6,8 @@ Any change to what the admin or the website renders gets a screenshot pass befor
 
 After the UI works and typecheck passes, before the two-axis review. Fix the feedback, then capture again only the states that changed, until the user is happy.
 
+Before the first capture of a feature, fix the small things already known: known bugs, and anything that breaks a standing rule in `docs/wiki/decisions.md` (for example, validation errors stay under their input and every other message is a toast; hints sit under the label).
+
 ## Setup
 
 - Run local `pnpm dev`; read the "ready at" lines for the ports. Local admin signs in as `dev@localhost`, so no Access login is needed.

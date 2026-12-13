@@ -1,20 +1,19 @@
+import { IconMailOff, IconPlugConnectedX, IconPlus, IconUserPlus } from "@tabler/icons-react";
 import {
-  IconPencil,
-  IconPlus,
-  IconTrash,
-  IconUserMinus,
-  IconUserPlus,
-} from "@tabler/icons-react";
-import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+  createFileRoute,
+  Link,
+  stripSearchParams,
+  useNavigate,
+  useRouter,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { INVITATION_CAPACITY } from "@wedding/domain/invitation/guest";
 import { InvitationId } from "@wedding/domain/invitation/invitation.id";
 import { InvitationNotFound } from "@wedding/domain/invitation/invitation-not-found.rejection";
-import { Badge } from "@wedding/ui/components/badge";
 import { Button } from "@wedding/ui/components/button";
-import { Field, FieldError } from "@wedding/ui/components/field";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@wedding/ui/components/table";
+import { toast } from "@wedding/ui/components/toast";
 import * as Schema from "effect/Schema";
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   addGuest,
   allowPlusOneSlot,
@@ -24,17 +23,23 @@ import {
   renameGuest,
   withdrawPlusOneSlot,
 } from "../admin-api";
+import { BlockedButton } from "../components/blocked-button";
 import { ConfirmChange, useOncePerConfirmation } from "../components/confirm-change";
 import { GuestNameDialog } from "../components/guest-dialogs";
+import { GuestsFooter } from "../components/guests-footer";
+import { GUESTS_PAGE_SIZE, guestRows, GuestsTable, type Guest } from "../components/guests-table";
+import { LoadFailure } from "../components/load-failure";
+import { pageParam } from "../table-search";
+
+const SearchParams = Schema.Struct({ page: pageParam.schema });
 
 export const Route = createFileRoute("/invitations/$invitationId")({
+  validateSearch: Schema.toStandardSchemaV1(SearchParams),
+  search: { middlewares: [stripSearchParams({ page: pageParam.default })] },
   loader: ({ params }) => invitationDetails(InvitationId.make(params.invitationId)),
   component: InvitationGuests,
   errorComponent: InvitationGuestsError,
 });
-
-type Details = Awaited<ReturnType<typeof invitationDetails>>;
-type Guest = Details["guests"][number];
 
 type OpenDialog =
   | { readonly kind: "add" }
@@ -44,44 +49,35 @@ type OpenDialog =
 
 const isNotFound = Schema.is(InvitationNotFound);
 
-function Page({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <main className="flex flex-col gap-4">
-      <h1 className="text-lg font-medium">{title}</h1>
-      {children}
-    </main>
-  );
-}
-
 function InvitationGuestsError({ error }: ErrorComponentProps) {
   const router = useRouter();
   if (isNotFound(error)) {
     return (
-      <Page title="Guests">
-        <p className="text-muted-foreground">There's no Invitation here.</p>
-      </Page>
+      <LoadFailure
+        icon={<IconMailOff />}
+        title="Invitation not found"
+        description="There's no Invitation at this address. It may have been removed."
+        action={<Button render={<Link to="/" />}>See the Invitations</Button>}
+      />
     );
   }
   return (
-    <Page title="Guests">
-      <Field>
-        <FieldError>Couldn't load this Invitation's Guests.</FieldError>
-        <Button className="self-start" onClick={() => void router.invalidate()}>
-          Try again
-        </Button>
-      </Field>
-    </Page>
+    <LoadFailure
+      icon={<IconPlugConnectedX />}
+      title="Couldn't load the Guests"
+      description="Something went wrong while loading this Invitation's Guests. Try again."
+      action={<Button onClick={() => void router.invalidate()}>Try again</Button>}
+    />
   );
 }
 
-const slotsText = (count: number) => (count === 1 ? "1 open Plus-one slot" : `${count} open Plus-one slots`);
-
 function InvitationGuests() {
   const { invitationId, label, guests, openPlusOneSlots } = Route.useLoaderData();
+  const { page } = Route.useSearch();
   const router = useRouter();
+  const navigate = useNavigate({ from: Route.fullPath });
   const [dialog, setDialog] = useState<OpenDialog | undefined>(undefined);
   const [allowing, setAllowing] = useState(false);
-  const [allowFailed, setAllowFailed] = useState(false);
   const allowance = useOncePerConfirmation(newCommandId);
   const removal = useOncePerConfirmation(newCommandId);
   const withdrawal = useOncePerConfirmation(newCommandId);
@@ -89,6 +85,25 @@ function InvitationGuests() {
   const people = guests.length + openPlusOneSlots;
   const full = people >= INVITATION_CAPACITY;
   const refresh = () => router.invalidate();
+
+  const rows = guestRows(guests, openPlusOneSlots);
+  const pageCount = Math.max(1, Math.ceil(rows.length / GUESTS_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+
+  const goToPage = useCallback(
+    (next: number) => {
+      void navigate({ search: (prev) => ({ ...prev, page: next }), replace: true });
+    },
+    [navigate],
+  );
+
+  useEffect(() => {
+    if (page !== currentPage) goToPage(currentPage);
+  }, [page, currentPage, goToPage]);
+
+  const openRename = useCallback((guest: Guest) => setDialog({ kind: "rename", guest }), []);
+  const openRemove = useCallback((guest: Guest) => setDialog({ kind: "remove", guest }), []);
+  const openWithdraw = useCallback(() => setDialog({ kind: "withdraw" }), []);
 
   const closeDialog = (open: boolean) => {
     if (open) return;
@@ -99,105 +114,50 @@ function InvitationGuests() {
 
   const allowSlot = async () => {
     setAllowing(true);
-    setAllowFailed(false);
     try {
       await allowPlusOneSlot({ invitationId, commandId: await allowance.get() });
       allowance.forget();
       await refresh();
     } catch {
-      setAllowFailed(true);
+      toast.error("Couldn't allow a Plus-one slot. Try again.");
     } finally {
       setAllowing(false);
     }
   };
 
+  const fullReason = "The Invitation is full. Remove a Guest or withdraw a slot to make room.";
+
   return (
-    <Page title={label}>
+    <main className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {guests.length === 1 ? "1 Guest" : `${guests.length} Guests`} and {slotsText(openPlusOneSlots)}: {people} of{" "}
-          {INVITATION_CAPACITY} places.
-        </p>
+        <h1 className="min-w-0 text-lg font-medium">{label}</h1>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={full || allowing} onClick={() => void allowSlot()}>
+          <BlockedButton
+            variant="outline"
+            blocked={full}
+            reason={fullReason}
+            disabled={allowing}
+            onClick={() => void allowSlot()}
+          >
             <IconPlus data-icon="inline-start" />
             {allowing ? "Allowing…" : "Allow Plus-one slot"}
-          </Button>
-          <Button disabled={full} onClick={() => setDialog({ kind: "add" })}>
+          </BlockedButton>
+          <BlockedButton blocked={full} reason={fullReason} onClick={() => setDialog({ kind: "add" })}>
             <IconUserPlus data-icon="inline-start" />
             Add Guest
-          </Button>
+          </BlockedButton>
         </div>
       </div>
-      {allowFailed && <FieldError>Couldn't allow a Plus-one slot. Try again.</FieldError>}
-      {full && (
-        <p className="text-xs text-muted-foreground">
-          The Invitation is full. Remove a Guest or withdraw a slot to make room.
-        </p>
-      )}
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>
-              <span className="sr-only">Kind</span>
-            </TableHead>
-            <TableHead>
-              <span className="sr-only">Actions</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {guests.map((guest) => (
-            <TableRow key={guest.guestId}>
-              <TableCell className="whitespace-normal">{guest.name}</TableCell>
-              <TableCell>{guest.plusOne && <Badge variant="secondary">Plus-one</Badge>}</TableCell>
-              <TableCell className="text-right">
-                <div className="flex justify-end gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Rename ${guest.name}`}
-                    onClick={() => setDialog({ kind: "rename", guest })}
-                  >
-                    <IconPencil />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Remove ${guest.name}`}
-                    disabled={guests.length === 1}
-                    onClick={() => setDialog({ kind: "remove", guest })}
-                  >
-                    <IconTrash />
-                  </Button>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
-          {Array.from({ length: openPlusOneSlots }, (_, index) => (
-            <TableRow key={`slot-${index + 1}`}>
-              <TableCell className="text-muted-foreground">Open Plus-one slot</TableCell>
-              <TableCell>
-                <Badge variant="outline">Not named yet</Badge>
-              </TableCell>
-              <TableCell className="text-right">
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Withdraw an open Plus-one slot"
-                  onClick={() => setDialog({ kind: "withdraw" })}
-                >
-                  <IconUserMinus />
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      {guests.length === 1 && (
-        <p className="text-xs text-muted-foreground">An Invitation keeps at least one Guest.</p>
-      )}
+      <GuestsTable
+        rows={rows}
+        pageIndex={currentPage - 1}
+        onPageIndexChange={(index) => goToPage(index + 1)}
+        lastGuest={guests.length === 1}
+        onRename={openRename}
+        onRemove={openRemove}
+        onWithdraw={openWithdraw}
+      />
+      <GuestsFooter invitationId={invitationId} people={people} page={currentPage} />
 
       <GuestNameDialog
         open={dialog?.kind === "add"}
@@ -275,6 +235,6 @@ function InvitationGuests() {
           await refresh();
         }}
       />
-    </Page>
+    </main>
   );
 }

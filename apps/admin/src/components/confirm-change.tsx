@@ -8,7 +8,6 @@ import {
   AlertDialogTitle,
 } from "@wedding/ui/components/alert-dialog";
 import { Button } from "@wedding/ui/components/button";
-import { FieldError } from "@wedding/ui/components/field";
 import { toast } from "@wedding/ui/components/toast";
 import { useRef, useState, type ReactNode } from "react";
 
@@ -21,7 +20,6 @@ export function ConfirmChange({
   confirm,
   pending,
   failure,
-  failureAs = "inline",
   container,
   run,
 }: {
@@ -33,21 +31,17 @@ export function ConfirmChange({
   confirm: string;
   pending: string;
   failure: string;
-  failureAs?: "inline" | "toast";
   container?: Element;
   run: () => Promise<void>;
 }) {
   const [running, setRunning] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   const submit = async () => {
     setRunning(true);
-    setFailed(false);
     try {
       await run();
     } catch {
-      if (failureAs === "toast") toast.error(failure);
-      else setFailed(true);
+      toast.error(failure);
     } finally {
       setRunning(false);
     }
@@ -59,7 +53,6 @@ export function ConfirmChange({
       container={container}
       onOpenChange={(next) => {
         if (running) return;
-        if (!next) setFailed(false);
         onOpenChange(next);
       }}
     >
@@ -68,7 +61,6 @@ export function ConfirmChange({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        {failed && <FieldError>{failure}</FieldError>}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={running}>{dismiss}</AlertDialogCancel>
           <Button variant="destructive" disabled={running} onClick={() => void submit()}>

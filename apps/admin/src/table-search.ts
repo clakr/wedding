@@ -40,3 +40,11 @@ export const matchesAllTerms = (texts: ReadonlyArray<string>, query: string) => 
     .filter(Boolean)
     .every((term) => text.includes(term));
 };
+
+export const pageParam = {
+  default: 1,
+  schema: lenient(Schema.Number, (value) => {
+    const page = typeof value === "string" || typeof value === "number" ? Number(value) : Number.NaN;
+    return Number.isInteger(page) && page >= 1 ? page : 1;
+  }),
+};

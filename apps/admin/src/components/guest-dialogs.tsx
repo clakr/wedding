@@ -14,8 +14,9 @@ import {
 } from "@wedding/ui/components/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@wedding/ui/components/field";
 import { Input } from "@wedding/ui/components/input";
+import { toast } from "@wedding/ui/components/toast";
 import * as Schema from "effect/Schema";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { newCommandId } from "../admin-api";
 
 const GuestNameFormValues = Schema.Struct({ name: GuestNameInput });
@@ -65,7 +66,6 @@ export function GuestNameDialog(props: GuestNameDialogProps) {
 
 function GuestNameForm({ initialName, hint, submit, pending, failure, save, onOpenChange }: GuestNameDialogProps) {
   const nameId = useId();
-  const [failed, setFailed] = useState<string | undefined>(undefined);
   const attempt = useRef<{ commandId: string; name: string } | undefined>(undefined);
 
   const commandIdFor = async (name: string) => {
@@ -79,13 +79,12 @@ function GuestNameForm({ initialName, hint, submit, pending, failure, save, onOp
     defaultValues: { name: initialName },
     validators: { onSubmit: Schema.toStandardSchemaV1(GuestNameFormValues) },
     onSubmit: async ({ value }) => {
-      setFailed(undefined);
       const { name } = decodeForm(value);
       try {
         await save({ name, commandId: await commandIdFor(name) });
         onOpenChange(false);
       } catch (error) {
-        setFailed(failureOf(error, failure));
+        toast.error(failureOf(error, failure));
       }
     },
   });
@@ -108,7 +107,6 @@ function GuestNameForm({ initialName, hint, submit, pending, failure, save, onOp
                 id={nameId}
                 value={field.state.value}
                 onValueChange={field.handleChange}
-                onBlur={field.handleBlur}
                 aria-invalid={invalid(field.state.meta.errors)}
                 autoFocus
               />
@@ -116,7 +114,6 @@ function GuestNameForm({ initialName, hint, submit, pending, failure, save, onOp
             </Field>
           )}
         </form.Field>
-        {failed !== undefined && <FieldError>{failed}</FieldError>}
       </FieldGroup>
       <DialogFooter>
         <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>

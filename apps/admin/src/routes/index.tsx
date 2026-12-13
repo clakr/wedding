@@ -1,15 +1,16 @@
-import { IconPlus } from "@tabler/icons-react";
+import { IconPlugConnectedX, IconPlus } from "@tabler/icons-react";
 import { createFileRoute, Link, stripSearchParams, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import type { HistoryState } from "@tanstack/react-router";
 import type { SortingState, Updater } from "@tanstack/react-table";
 import { Button } from "@wedding/ui/components/button";
-import { Field, FieldError, FieldLabel } from "@wedding/ui/components/field";
+import { Field, FieldLabel } from "@wedding/ui/components/field";
 import { Input } from "@wedding/ui/components/input";
 import { toast } from "@wedding/ui/components/toast";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@wedding/ui/components/sheet";
 import * as Schema from "effect/Schema";
 import { useCallback, useId, useState } from "react";
 import { listInvitations } from "../admin-api";
+import { LoadFailure } from "../components/load-failure";
 import { InvitationsTable } from "../components/invitations-table";
 import { NewInvitationForm } from "../components/new-invitation-form";
 import { lenient, searchQuery, sortParam } from "../table-search";
@@ -38,15 +39,12 @@ export const Route = createFileRoute("/")({
 function InvitationsError() {
   const router = useRouter();
   return (
-    <main className="flex flex-col gap-4">
-      <h1 className="text-lg font-medium">Invitations</h1>
-      <Field>
-        <FieldError>Couldn't load the Invitations.</FieldError>
-        <Button className="self-start" onClick={() => void router.invalidate()}>
-          Try again
-        </Button>
-      </Field>
-    </main>
+    <LoadFailure
+      icon={<IconPlugConnectedX />}
+      title="Couldn't load the Invitations"
+      description="Something went wrong while loading the Invitations. Try again."
+      action={<Button onClick={() => void router.invalidate()}>Try again</Button>}
+    />
   );
 }
 

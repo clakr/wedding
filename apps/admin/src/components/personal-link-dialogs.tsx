@@ -41,7 +41,6 @@ export function CancelLinkDialog({ entry, open, onOpenChange, onChanged }: LinkD
       confirm="Cancel link"
       pending="Cancelling…"
       failure="Couldn't cancel the link. Try again."
-      failureAs="toast"
       run={async () => {
         const result = await cancelPersonalLink({
           invitationId: entry.invitationId,
@@ -80,7 +79,6 @@ export function ReissueLinkDialog({ entry, open, onOpenChange, onChanged }: Link
       confirm="Reissue link"
       pending="Reissuing…"
       failure="Couldn't reissue the link. Try again."
-      failureAs="toast"
       run={async () => {
         try {
           const result = await reissuePersonalLink(await attempt.get());
