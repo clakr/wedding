@@ -27,9 +27,11 @@ export class PersonalLinkRsvps extends Domain.Query(
         Schema.Struct({
           guestId: GuestId,
           name: GuestName,
+          plusOne: Schema.Boolean,
           rsvp: Schema.NullOr(Schema.Struct({ attending: Schema.Boolean, dietaryNotes: DietaryNotes })),
         }),
       ),
+      openPlusOneSlots: Schema.Int,
       messages: Schema.Array(SentMessage),
     }),
     waitsFor: [InvitationDirectory, RsvpBook],
@@ -37,7 +39,7 @@ export class PersonalLinkRsvps extends Domain.Query(
   },
   {
     description:
-      "The Invitation a Personal link code currently opens, with each Guest's current RSVP and the messages already sent to the couple, oldest first.",
+      "The Invitation a Personal link code currently opens, with each Guest's current RSVP, whether they are a named plus-one, its open Plus-one slots, and the messages already sent to the couple, oldest first.",
   },
 ) {}
 
@@ -51,7 +53,7 @@ export const PersonalLinkRsvpsLive = PersonalLinkRsvps.toLayer(
       if (Option.isNone(row)) return yield* new PersonalLinkNotFound();
       const invitation = yield* book.invitation(row.value.invitationId);
       if (Option.isNone(invitation)) return yield* new RsvpBookUnavailable();
-      const { invitationId, guests, submissions, messages } = invitation.value;
+      const { invitationId, guests, openPlusOneSlots, submissions, messages } = invitation.value;
       const rsvps = currentRsvps(guests, submissions);
       return {
         invitationId,
@@ -60,9 +62,11 @@ export const PersonalLinkRsvpsLive = PersonalLinkRsvps.toLayer(
           return {
             guestId: guest.guestId,
             name: guest.name,
+            plusOne: guest.plusOne,
             rsvp: rsvp === null ? null : { attending: rsvp.attending, dietaryNotes: rsvp.dietaryNotes },
           };
         }),
+        openPlusOneSlots,
         messages,
       };
     });

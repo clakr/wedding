@@ -73,7 +73,7 @@ const history = [santosCreated, firstSubmission, sent(6, "2027-02-01T10:00:00Z",
 describe("D1 RSVP book", () => {
   it("knows nothing of an Invitation it wasn't given", async () => {
     expect(await run(store.invitation(santos))).toEqual(Option.none());
-    expect(await run(store.current)).toEqual([]);
+    expect(await run(store.current)).toEqual({ guests: [], openPlusOneSlots: 0 });
   });
 
   it("keeps every submission and message of an Invitation, oldest first, with Guests in order", async () => {
@@ -84,9 +84,11 @@ describe("D1 RSVP book", () => {
         invitationId: santos,
         label: "The Santos family",
         guests: [
-          { guestId: maria, name: "Maria Santos" },
-          { guestId: jose, name: "Jose Santos" },
+          { guestId: maria, name: "Maria Santos", plusOne: false },
+          { guestId: jose, name: "Jose Santos", plusOne: false },
         ],
+        removedGuests: [],
+        openPlusOneSlots: 0,
         submissions: [
           {
             seq: 5,
@@ -113,7 +115,7 @@ describe("D1 RSVP book", () => {
   it("lists every Guest's latest answer, Invitations newest first, and no answer for Guests with no RSVP yet", async () => {
     await run(store.record([...history, cruzCreated]));
 
-    expect(await run(store.current)).toEqual([
+    expect((await run(store.current)).guests).toEqual([
       { invitationId: cruz, label: "Ana Cruz", guestId: ana, name: "Ana Cruz", rsvp: null },
       {
         invitationId: santos,
@@ -136,7 +138,7 @@ describe("D1 RSVP book", () => {
     await run(store.record([santosCreated, latestSubmission]));
     await run(store.record([firstSubmission]));
 
-    const [first] = await run(store.current);
+    const [first] = (await run(store.current)).guests;
     expect(first?.rsvp).toMatchObject({ dietaryNotes: "Pescatarian" });
   });
 
@@ -150,6 +152,80 @@ describe("D1 RSVP book", () => {
 
     expect(await run(store.invitation(santos))).toEqual(once);
     expect(await run(store.current)).toEqual(listedOnce);
+  });
+
+  const rosa = GuestId.make("inv-santos.3");
+  const guestChanges: ReadonlyArray<RsvpBookEntry> = [
+    { _tag: "OpenPlusOneSlots", invitationId: santos, seq: 2, openPlusOneSlots: 2 },
+    { _tag: "Joined", invitationId: santos, seq: 3, guest: { guestId: rosa, name: "Rosa Reyes" }, plusOne: true },
+    { _tag: "OpenPlusOneSlots", invitationId: santos, seq: 3, openPlusOneSlots: 1 },
+    submitted(4, "2027-02-01T10:00:00Z", [
+      [maria, true, ""],
+      [jose, false, ""],
+      [rosa, true, "Vegan"],
+    ]),
+    { _tag: "Renamed", invitationId: santos, seq: 5, guestId: rosa, name: "Rosa Cruz" },
+    { _tag: "Removed", invitationId: santos, seq: 6, guestId: jose },
+  ];
+
+  it("keeps the current Guests, the removed ones with their past answers, and the open Plus-one slots", async () => {
+    await run(store.record([santosCreated, ...guestChanges, cruzCreated]));
+
+    expect(await run(store.invitation(santos))).toEqual(
+      Option.some({
+        invitationId: santos,
+        label: "The Santos family",
+        guests: [
+          { guestId: maria, name: "Maria Santos", plusOne: false },
+          { guestId: rosa, name: "Rosa Cruz", plusOne: true },
+        ],
+        removedGuests: [{ guestId: jose, name: "Jose Santos" }],
+        openPlusOneSlots: 1,
+        submissions: [
+          {
+            seq: 4,
+            submittedAt: at("2027-02-01T10:00:00Z"),
+            answers: [
+              { guestId: maria, attending: true, dietaryNotes: "" },
+              { guestId: jose, attending: false, dietaryNotes: "" },
+              { guestId: rosa, attending: true, dietaryNotes: "Vegan" },
+            ],
+          },
+        ],
+        messages: [],
+      }),
+    );
+    expect(await run(store.current)).toEqual({
+      guests: [
+        { invitationId: cruz, label: "Ana Cruz", guestId: ana, name: "Ana Cruz", rsvp: null },
+        {
+          invitationId: santos,
+          label: "The Santos family",
+          guestId: maria,
+          name: "Maria Santos",
+          rsvp: { attending: true, dietaryNotes: "", submittedAt: at("2027-02-01T10:00:00Z") },
+        },
+        {
+          invitationId: santos,
+          label: "The Santos family",
+          guestId: rosa,
+          name: "Rosa Cruz",
+          rsvp: { attending: true, dietaryNotes: "Vegan", submittedAt: at("2027-02-01T10:00:00Z") },
+        },
+      ],
+      openPlusOneSlots: 1,
+    });
+  });
+
+  it("keeps the newest name and open slots when Guest changes come again, in any order", async () => {
+    await run(store.record([santosCreated, ...guestChanges]));
+    const once = await run(store.invitation(santos));
+
+    await run(store.record([santosCreated, ...guestChanges]));
+    await run(store.record([...guestChanges].reverse()));
+    await run(store.record([{ _tag: "OpenPlusOneSlots", invitationId: santos, seq: 2, openPlusOneSlots: 2 }]));
+
+    expect(await run(store.invitation(santos))).toEqual(once);
   });
 
   it("fails with a typed error when a stored row can't be read", async () => {

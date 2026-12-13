@@ -6,7 +6,7 @@ export default defineConfig(async () => ({
     cloudflareTest({
       miniflare: {
         compatibilityDate: "2026-12-01",
-        d1Databases: ["DB"],
+        d1Databases: ["DB", "MIGRATION_DB"],
         bindings: {
           TEST_MIGRATIONS: await readD1Migrations(new URL("./migrations", import.meta.url).pathname),
         },

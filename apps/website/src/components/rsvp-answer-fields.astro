@@ -1,0 +1,51 @@
+---
+import { DIETARY_NOTES_MAX_LENGTH } from "@wedding/domain/rsvp/rsvp-answer";
+import { type AnswerValues, attendingField, dietaryNotesField } from "../lib/rsvp.ts";
+
+interface Props {
+  formKey: string;
+  answer: AnswerValues | undefined;
+  required: boolean;
+}
+
+const { formKey, answer, required } = Astro.props;
+---
+
+<label>
+  <input
+    type="radio"
+    name={attendingField(formKey)}
+    value="yes"
+    required={required}
+    checked={answer?.attending === "yes"}
+  />{" "}
+  Will attend
+</label>
+<label>
+  <input
+    type="radio"
+    name={attendingField(formKey)}
+    value="no"
+    required={required}
+    checked={answer?.attending === "no"}
+  />{" "}
+  Can't attend
+</label>
+<p class="dietary-notes">
+  <label>
+    Dietary notes (optional, only if attending)
+    <br />
+    <input
+      type="text"
+      name={dietaryNotesField(formKey)}
+      value={answer?.dietaryNotes ?? ""}
+      maxlength={DIETARY_NOTES_MAX_LENGTH}
+    />
+  </label>
+</p>
+
+<style>
+  :global(fieldset:has(input[value="no"]:checked)) .dietary-notes {
+    display: none;
+  }
+</style>

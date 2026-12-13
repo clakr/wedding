@@ -1,19 +1,18 @@
 ---
+import { GUEST_NAME_MAX_LENGTH } from "@wedding/domain/invitation/guest";
+import { MESSAGE_TO_THE_COUPLE_MAX_LENGTH } from "@wedding/domain/rsvp/rsvp-answer";
 import { CONTACT_PLACEHOLDER } from "../lib/contact.ts";
 import {
-  attendingField,
-  dietaryNotesField,
   formatPhilippineTime,
   MESSAGE_FIELD,
+  nameField,
   rsvpDeadline,
+  slotKey,
   type RsvpFormErrors,
   type RsvpFormValues,
   type RsvpSheet,
 } from "../lib/rsvp.ts";
-import {
-  DIETARY_NOTES_MAX_LENGTH,
-  MESSAGE_TO_THE_COUPLE_MAX_LENGTH,
-} from "@wedding/domain/rsvp/rsvp-answer";
+import RsvpAnswerFields from "./rsvp-answer-fields.astro";
 
 interface Props {
   sheet: RsvpSheet;
@@ -70,49 +69,55 @@ const { sheet, open, saved, values, errors } = Astro.props;
       <form method="post" action="/rsvp">
         {errors.form !== undefined && <p role="alert">{errors.form}</p>}
         {sheet.guests.map((guest) => {
-          const answer = values.answers.get(guest.guestId);
-          const error = errors.guests.get(guest.guestId);
+          const error = errors.answers.get(guest.guestId);
           const errorId = `error-${guest.guestId}`;
           return (
             <fieldset aria-describedby={error === undefined ? undefined : errorId}>
-              <legend>{guest.name}</legend>
+              <legend>{guest.plusOne ? `${guest.name} (plus-one)` : guest.name}</legend>
               {error !== undefined && (
                 <p id={errorId} role="alert">
                   {error}
                 </p>
               )}
-              <label>
-                <input
-                  type="radio"
-                  name={attendingField(guest.guestId)}
-                  value="yes"
-                  required
-                  checked={answer?.attending === "yes"}
-                />{" "}
-                Will attend
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name={attendingField(guest.guestId)}
-                  value="no"
-                  required
-                  checked={answer?.attending === "no"}
-                />{" "}
-                Can't attend
-              </label>
-              <p class="dietary-notes">
+              {guest.plusOne && (
+                <p>
+                  <label>
+                    Name
+                    <br />
+                    <input
+                      type="text"
+                      name={nameField(guest.guestId)}
+                      value={values.names.get(guest.guestId) ?? guest.name}
+                      required
+                      maxlength={GUEST_NAME_MAX_LENGTH}
+                    />
+                  </label>
+                </p>
+              )}
+              <RsvpAnswerFields formKey={guest.guestId} answer={values.answers.get(guest.guestId)} required />
+            </fieldset>
+          );
+        })}
+        {values.slots.map((slot, index) => {
+          const key = slotKey(index);
+          const error = errors.answers.get(key);
+          const errorId = `error-${key}`;
+          return (
+            <fieldset aria-describedby={error === undefined ? undefined : errorId}>
+              <legend>Plus-one</legend>
+              {error !== undefined && (
+                <p id={errorId} role="alert">
+                  {error}
+                </p>
+              )}
+              <p>
                 <label>
-                  Dietary notes (optional, only if attending)
+                  Name (leave empty if you're not bringing anyone)
                   <br />
-                  <input
-                    type="text"
-                    name={dietaryNotesField(guest.guestId)}
-                    value={answer?.dietaryNotes ?? ""}
-                    maxlength={DIETARY_NOTES_MAX_LENGTH}
-                  />
+                  <input type="text" name={nameField(key)} value={slot.name} maxlength={GUEST_NAME_MAX_LENGTH} />
                 </label>
               </p>
+              <RsvpAnswerFields formKey={key} answer={slot} required={false} />
             </fieldset>
           );
         })}
@@ -153,9 +158,3 @@ const { sheet, open, saved, values, errors } = Astro.props;
     )
   }
 </section>
-
-<style>
-  fieldset:has(input[value="no"]:checked) .dietary-notes {
-    display: none;
-  }
-</style>

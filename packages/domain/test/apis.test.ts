@@ -19,12 +19,18 @@ describe("Apis", () => {
 
   it("keeps the Guest calls out of admin, and the couple's calls out of the Guest Api", () => {
     expect(served(AdminApi)).toEqual([
+      "AddGuest",
+      "AllowPlusOneSlot",
       "CancelPersonalLink",
       "CreateInvitation",
+      "InvitationDetails",
       "Invitations",
       "ReissuePersonalLink",
+      "RemoveGuest",
+      "RenameGuest",
       "RsvpHistory",
       "Rsvps",
+      "WithdrawPlusOneSlot",
     ]);
   });
 

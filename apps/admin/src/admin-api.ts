@@ -1,5 +1,5 @@
 import { AdminApi } from "@wedding/domain/admin-api.api";
-import type { InvitationGuests } from "@wedding/domain/invitation/guest";
+import type { GuestId, InvitationGuests } from "@wedding/domain/invitation/guest";
 import { InvitationId } from "@wedding/domain/invitation/invitation.id";
 import type { InvitationLabel } from "@wedding/domain/invitation/invitation-label";
 import {
@@ -149,6 +149,66 @@ export const newReissue = (invitationId: typeof InvitationId.Type): Promise<Reis
     Effect.gen(function* () {
       const random = yield* SecureRandom.SecureRandom;
       return { invitationId, code: yield* newPersonalLinkCode, commandId: yield* random.uuidV4() };
+    }),
+  );
+
+export const invitationDetails = (invitationId: typeof InvitationId.Type) =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      return yield* api.InvitationDetails({ invitationId });
+    }),
+  );
+
+export interface GuestsChange {
+  readonly invitationId: typeof InvitationId.Type;
+  readonly commandId: string;
+}
+
+const once = (commandId: string) => ({ commandId });
+
+export const allowPlusOneSlot = ({ invitationId, commandId }: GuestsChange) =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      yield* api.AllowPlusOneSlot({ invitationId }, once(commandId));
+    }),
+  );
+
+export const withdrawPlusOneSlot = ({ invitationId, commandId }: GuestsChange) =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      yield* api.WithdrawPlusOneSlot({ invitationId }, once(commandId));
+    }),
+  );
+
+export const addGuest = ({ invitationId, commandId, name }: GuestsChange & { readonly name: string }) =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      yield* api.AddGuest({ invitationId, name }, once(commandId));
+    }),
+  );
+
+export const renameGuest = ({
+  invitationId,
+  commandId,
+  guestId,
+  name,
+}: GuestsChange & { readonly guestId: GuestId; readonly name: string }) =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      yield* api.RenameGuest({ invitationId, guestId, name }, once(commandId));
+    }),
+  );
+
+export const removeGuest = ({ invitationId, commandId, guestId }: GuestsChange & { readonly guestId: GuestId }) =>
+  getRuntime().runPromise(
+    Effect.gen(function* () {
+      const api = yield* AdminApi.Client;
+      yield* api.RemoveGuest({ invitationId, guestId }, once(commandId));
     }),
   );
 

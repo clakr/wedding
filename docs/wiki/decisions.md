@@ -14,6 +14,28 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 - **Phase 1:** guests should be able to take part in the "wedding tag". What this means is still to be clarified with the user.
 - **CMS (superseded below):** no CMS. Public content goes in Astro content collections in the repo. Sensitive content and guest data go in the database. Guests and links are managed with scripts first; a small admin page can come later. Supersedes the open choice in [CMS options](research-cms-options.md) if the user confirms.
 
+### 2026-12-13 (#8 Plus-one slots and editing Guests)
+
+The user picked each of these from options the assistant put to them before work started:
+- **Slots belong to the Invitation,** as the glossary says. The form shows them as "Plus-one", and anyone on the link can name one. They aren't tied to a Guest.
+- **Removing a Guest (the ticket's default, now confirmed):** the Guest leaves the Invitation, the headcounts and the form, and their past RSVPs stay in admin history. Their Votes will be deleted once Votes exist (#9/#10).
+- **A named plus-one can't be emptied:** it's a full Guest. The Guest can rename it until the deadline but can't clear the name; to drop out, they answer "Can't attend". Only the couple removes Guests.
+- **The couple can withdraw an open slot.** Removing a named plus-one removes the Guest and uses up its slot; the couple adds a new slot to allow another.
+- **Cap:** Guests plus open slots are at most 20.
+- **Headcounts:** attending, declined and no RSVP yet count only Guests. A separate card shows open Plus-one slots.
+- **Admin:** a new `/invitations/$invitationId` page, opened from the Invitations table's row actions. It lists Guests and slots with the controls to edit them; removals ask for confirmation.
+
+Not yet put to the user (assistant's and subagent's judgment calls):
+- Removing an Invitation's last Guest is refused (`LastGuestOnInvitation`, 409).
+- Guests name and rename plus-ones through `SubmitRsvp`, so the deadline applies and the history keeps it. A new name needs an answer. More names than open slots is refused with `RsvpGuestsMismatch` (409).
+- New rejections: `InvitationFull` (409), `NoOpenPlusOneSlot` (409) and `GuestNotFound` (404).
+- The admin Invitation page reads the Invitation itself (`InvitationDetails`), not D1, so it's current right after each edit.
+
+Build notes:
+- **State stored before #8** gets its next Guest number when it's decoded, from its highest Guest id. After that the number is stored and only goes up. Durable Objects store the Invitation as a snapshot, not as replayed events.
+- **Migration 0004** only adds tables and columns, so the server still on the old code keeps working until the deploy reaches it. The old `invitation_directory.guests` column is still written but no longer read; a later migration can drop it once 0004 is in prod.
+- **Lesson:** even editing a comment in an applied migration changes its checksum, and Alchemy then refuses to deploy (`RewrittenMigrationHistoryError`). This happened in dev only, after `/no-comments` trimmed 0004, and the documented dev reset fixed it.
+
 ### 2026-12-11 (#7 RSVP)
 
 - **#7 deployed and closed (user's go-ahead after the `/how`).** The deploy applied migration 0003 and backfilled the RSVP book from existing Invitations. Production checks on the fictional test Invitation, all passing:

@@ -58,8 +58,11 @@ function RsvpHistoryError({ error }: ErrorComponentProps) {
 }
 
 function RsvpHistory() {
-  const { label, guests, submissions, messages } = Route.useLoaderData();
-  const names = new Map(guests.map((guest) => [guest.guestId, guest.name]));
+  const { label, guests, removedGuests, submissions, messages } = Route.useLoaderData();
+  const names = new Map([
+    ...removedGuests.map((guest) => [guest.guestId, `${guest.name} (removed)`] as const),
+    ...guests.map((guest) => [guest.guestId, guest.name] as const),
+  ]);
 
   return (
     <Page title={label}>

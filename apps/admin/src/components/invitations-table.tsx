@@ -4,7 +4,9 @@ import {
   IconHash,
   IconLinkOff,
   IconRefresh,
+  IconUsers,
 } from "@tabler/icons-react";
+import { Link } from "@tanstack/react-router";
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -230,6 +232,15 @@ function RowActions({
           <IconDots />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              render={<Link to="/invitations/$invitationId" params={{ invitationId: entry.invitationId }} />}
+            >
+              <IconUsers />
+              Edit Guests
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
           {link._tag === "Active" && (
             <>
               <DropdownMenuGroup>

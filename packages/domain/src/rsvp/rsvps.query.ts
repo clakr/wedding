@@ -9,14 +9,18 @@ import { GuestRsvp, RsvpBookStore, RsvpBookUnavailable } from "./rsvp-book-store
 export class Rsvps extends Domain.Query(
   "Rsvps",
   {
-    success: Schema.Struct({ guests: Schema.Array(GuestRsvp), headcounts: Headcounts }),
+    success: Schema.Struct({
+      guests: Schema.Array(GuestRsvp),
+      headcounts: Headcounts,
+      openPlusOneSlots: Schema.Int,
+    }),
     waitsFor: [RsvpBook],
     middleware: [CoupleAccess],
     rejects: [RsvpBookUnavailable],
   },
   {
     description:
-      "Every Guest's current RSVP and dietary notes, Invitations newest first, with headcounts: attending, declined and no RSVP yet.",
+      "Every Guest's current RSVP and dietary notes, Invitations newest first, with headcounts of Guests (attending, declined and no RSVP yet) and the open Plus-one slots, which no headcount includes.",
   },
 ) {}
 
@@ -25,7 +29,11 @@ export const RsvpsLive = Rsvps.toLayer(
     const book = yield* RsvpBookStore;
     return () =>
       book.current.pipe(
-        Effect.map((guests) => ({ guests, headcounts: headcounts(guests.map((guest) => guest.rsvp)) })),
+        Effect.map(({ guests, openPlusOneSlots }) => ({
+          guests,
+          headcounts: headcounts(guests.map((guest) => guest.rsvp)),
+          openPlusOneSlots,
+        })),
       );
   }),
 );

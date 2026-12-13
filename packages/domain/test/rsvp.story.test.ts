@@ -57,7 +57,7 @@ const submit = (
   answers: ReadonlyArray<ReturnType<typeof answer>>,
   message = "",
   code: PersonalLinkCode = santosCode,
-) => new SubmitRsvp({ invitationId: santos.id, code, answers, message });
+) => new SubmitRsvp({ invitationId: santos.id, code, answers, newPlusOnes: [], plusOneNames: [], message });
 
 it.describe("SubmitRsvp", () => {
   it.effect("records each Guest's own answer, dietary notes and the message to the couple", () =>
@@ -73,9 +73,10 @@ it.describe("SubmitRsvp", () => {
       Story.query(PersonalLinkRsvps, { code: santosCode }, {
         invitationId: santos.id,
         guests: [
-          { guestId: maria, name: "Maria Santos", rsvp: { attending: true, dietaryNotes: "Vegetarian" } },
-          { guestId: jose, name: "Jose Santos", rsvp: { attending: false, dietaryNotes: "" } },
+          { guestId: maria, name: "Maria Santos", plusOne: false, rsvp: { attending: true, dietaryNotes: "Vegetarian" } },
+          { guestId: jose, name: "Jose Santos", plusOne: false, rsvp: { attending: false, dietaryNotes: "" } },
         ],
+        openPlusOneSlots: 0,
         messages: [{ seq: 3, message: "See you there!", sentAt: DateTime.makeUnsafe("2027-02-01T10:00:00Z") }],
       }),
     ),
@@ -87,9 +88,10 @@ it.describe("SubmitRsvp", () => {
       Story.query(PersonalLinkRsvps, { code: santosCode }, {
         invitationId: santos.id,
         guests: [
-          { guestId: maria, name: "Maria Santos", rsvp: null },
-          { guestId: jose, name: "Jose Santos", rsvp: null },
+          { guestId: maria, name: "Maria Santos", plusOne: false, rsvp: null },
+          { guestId: jose, name: "Jose Santos", plusOne: false, rsvp: null },
         ],
+        openPlusOneSlots: 0,
         messages: [],
       }),
     ),
@@ -151,9 +153,10 @@ it.describe("SubmitRsvp", () => {
       Story.query(PersonalLinkRsvps, { code: santosCode }, {
         invitationId: santos.id,
         guests: [
-          { guestId: maria, name: "Maria Santos", rsvp: { attending: true, dietaryNotes: "Pescatarian" } },
-          { guestId: jose, name: "Jose Santos", rsvp: { attending: false, dietaryNotes: "" } },
+          { guestId: maria, name: "Maria Santos", plusOne: false, rsvp: { attending: true, dietaryNotes: "Pescatarian" } },
+          { guestId: jose, name: "Jose Santos", plusOne: false, rsvp: { attending: false, dietaryNotes: "" } },
         ],
+        openPlusOneSlots: 0,
         messages: [
           { seq: 3, message: "So excited", sentAt: DateTime.makeUnsafe("2027-02-01T10:00:00Z") },
           { seq: 5, message: "Jose can't make it, sorry", sentAt: DateTime.makeUnsafe("2027-03-01T10:00:00Z") },
@@ -163,9 +166,11 @@ it.describe("SubmitRsvp", () => {
         invitationId: santos.id,
         label: "The Santos family",
         guests: [
-          { guestId: maria, name: "Maria Santos" },
-          { guestId: jose, name: "Jose Santos" },
+          { guestId: maria, name: "Maria Santos", plusOne: false },
+          { guestId: jose, name: "Jose Santos", plusOne: false },
         ],
+        removedGuests: [],
+        openPlusOneSlots: 0,
         submissions: [
           {
             seq: 6,
@@ -374,6 +379,7 @@ it.describe("Rsvps", () => {
           },
         ],
         headcounts: { attending: 1, declined: 1, noRsvp: 1 },
+        openPlusOneSlots: 0,
       }),
     ),
   );

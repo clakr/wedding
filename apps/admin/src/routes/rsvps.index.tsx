@@ -54,7 +54,7 @@ function Headcount({ title, count }: { title: string; count: number }) {
 }
 
 function Rsvps() {
-  const { guests, headcounts } = Route.useLoaderData();
+  const { guests, headcounts, openPlusOneSlots } = Route.useLoaderData();
   const { q, sort: sortBy } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const searchId = useId();
@@ -74,10 +74,11 @@ function Rsvps() {
   return (
     <main className="flex flex-col gap-4">
       <h1 className="text-lg font-medium">RSVPs</h1>
-      <section aria-label="Headcounts" className="grid gap-4 sm:grid-cols-3">
+      <section aria-label="Headcounts" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Headcount title="Attending" count={headcounts.attending} />
         <Headcount title="Declined" count={headcounts.declined} />
         <Headcount title="No RSVP yet" count={headcounts.noRsvp} />
+        <Headcount title="Open Plus-one slots" count={openPlusOneSlots} />
       </section>
       <Field>
         <FieldLabel htmlFor={searchId}>Search by Invitation, Guest name or dietary notes</FieldLabel>

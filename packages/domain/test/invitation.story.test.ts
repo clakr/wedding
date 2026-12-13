@@ -229,6 +229,7 @@ it.describe("Invitations", () => {
       directory: Layer.succeed(InvitationDirectoryStore, {
         put: () => Effect.void,
         setLink: () => Effect.void,
+        changeGuests: () => Effect.void,
         list: Effect.fail(new InvitationDirectoryUnavailable()),
         findByCode: () => Effect.fail(new InvitationDirectoryUnavailable()),
       }),

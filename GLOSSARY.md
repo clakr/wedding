@@ -29,11 +29,11 @@ What a device keeps after opening a Personal link, so `/rsvp` and `/hashtag` kno
 _Avoid_: session, login, token
 
 **Guest**:
-A named person on an Invitation.
+A named person on an Invitation, including a named plus-one. Only the couple removes Guests.
 _Avoid_: attendee, invitee, user
 
 **Plus-one slot**:
-An unnamed place on an Invitation that the couple allows one at a time; the Guest names the person when replying.
+An unnamed place on an Invitation that the couple allows one at a time. Any of its Guests can name the person when submitting their RSVP, until the RSVP deadline; the named plus-one is then a Guest, and the slot is used up.
 _Avoid_: companion, +1 guest
 
 ## Replies

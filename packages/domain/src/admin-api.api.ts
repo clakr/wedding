@@ -5,10 +5,19 @@ export class AdminApi extends Domain.Api(
   "AdminApi",
   {
     model: Wedding,
-    commands: ["CreateInvitation", "CancelPersonalLink", "ReissuePersonalLink"],
+    commands: [
+      "CreateInvitation",
+      "CancelPersonalLink",
+      "ReissuePersonalLink",
+      "AllowPlusOneSlot",
+      "WithdrawPlusOneSlot",
+      "AddGuest",
+      "RenameGuest",
+      "RemoveGuest",
+    ],
     views: [],
     streams: [],
-    queries: ["Invitations", "Rsvps", "RsvpHistory"],
+    queries: ["Invitations", "InvitationDetails", "Rsvps", "RsvpHistory"],
   },
   { description: "What the couple does in admin, behind Cloudflare Access." },
 ) {}

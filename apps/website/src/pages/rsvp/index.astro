@@ -36,6 +36,8 @@ if (visit._tag === "Opened" && Astro.request.method === "POST" && open) {
       invitationId: visit.value.invitationId,
       code: visit.code,
       answers: form.answers,
+      newPlusOnes: form.newPlusOnes,
+      plusOneNames: form.plusOneNames,
       message: form.values.message,
     });
     switch (submitted._tag) {

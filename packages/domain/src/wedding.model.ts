@@ -1,6 +1,7 @@
 import * as Domain from "@alchemy.run/domain";
 import * as Layer from "effect/Layer";
 import { Invitation } from "./invitation/invitation.aggregate.ts";
+import { InvitationDetails, InvitationDetailsLive } from "./invitation/invitation-details.query.ts";
 import { InvitationCreation } from "./invitation/invitation-creation.decision.ts";
 import { InvitationDirectory, InvitationDirectoryLive } from "./invitation/invitation-directory.projection.ts";
 import { Invitations, InvitationsLive } from "./invitation/invitations.query.ts";
@@ -19,13 +20,14 @@ export class Wedding extends Domain.Model("Wedding", {
   aggregates: [Invitation, PersonalLink],
   decisions: [InvitationCreation, PersonalLinkReissue],
   projections: [InvitationDirectory, RsvpBook],
-  queries: [Invitations, PersonalLinkInvitation, PersonalLinkRsvps, Rsvps, RsvpHistory],
+  queries: [Invitations, InvitationDetails, PersonalLinkInvitation, PersonalLinkRsvps, Rsvps, RsvpHistory],
 }) {}
 
 /** Every projection and query implementation, as one Layer. */
 export const WeddingHandlers = Layer.mergeAll(
   InvitationDirectoryLive,
   InvitationsLive,
+  InvitationDetailsLive,
   PersonalLinkInvitationLive,
   RsvpBookLive,
   PersonalLinkRsvpsLive,

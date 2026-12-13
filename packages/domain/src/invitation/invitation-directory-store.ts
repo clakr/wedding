@@ -6,7 +6,14 @@ import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import { PersonalLinkCode } from "../personal-link/personal-link-code.ts";
-import { GuestName } from "./guest.ts";
+import { Guest, GuestName } from "./guest.ts";
+import {
+  applyGuestChanges,
+  type GuestChange,
+  type GuestRow,
+  guestRowsOf,
+  joinedAtCreation,
+} from "./guest-change.ts";
 import { InvitationId } from "./invitation.id.ts";
 import { InvitationLabel } from "./invitation-label.ts";
 
@@ -25,6 +32,16 @@ export const InvitationRow = Schema.Struct({
 });
 export type InvitationRow = typeof InvitationRow.Type;
 
+export const CreatedInvitationRow = Schema.Struct({
+  invitationId: InvitationId,
+  seq: Schema.Int,
+  label: InvitationLabel,
+  guests: Schema.Array(Guest),
+  link: DirectoryLink,
+  createdAt: Schema.DateTimeUtc,
+});
+export type CreatedInvitationRow = typeof CreatedInvitationRow.Type;
+
 /** The Invitation directory could not be read or written. */
 export class InvitationDirectoryUnavailable extends Schema.TaggedError<InvitationDirectoryUnavailable>()(
   "InvitationDirectoryUnavailable",
@@ -35,13 +52,17 @@ export class InvitationDirectoryUnavailable extends Schema.TaggedError<Invitatio
 export class InvitationDirectoryStore extends Context.Service<
   InvitationDirectoryStore,
   {
-    /** Insert rows, or update an Invitation's row while keeping when it was created. */
+    /** Insert rows, or update an Invitation's row while keeping when it was created and its Guests' later changes. */
     readonly put: (
-      rows: ReadonlyArray<InvitationRow>,
+      rows: ReadonlyArray<CreatedInvitationRow>,
     ) => Effect.Effect<void, InvitationDirectoryUnavailable, RuntimeContext>;
     readonly setLink: (
       invitationId: InvitationId,
       link: DirectoryLink,
+    ) => Effect.Effect<void, InvitationDirectoryUnavailable, RuntimeContext>;
+    /** Apply changes to Guests; one already applied, or older than what is kept, changes nothing. */
+    readonly changeGuests: (
+      changes: ReadonlyArray<GuestChange>,
     ) => Effect.Effect<void, InvitationDirectoryUnavailable, RuntimeContext>;
     /** Every Invitation, newest first. */
     readonly list: Effect.Effect<
@@ -55,36 +76,58 @@ export class InvitationDirectoryStore extends Context.Service<
   }
 >()("Wedding/InvitationDirectoryStore") {}
 
+type Listed = Omit<InvitationRow, "guests">;
+
+interface Directory {
+  readonly rows: ReadonlyMap<string, Listed>;
+  readonly guests: ReadonlyMap<string, GuestRow>;
+}
+
+const withGuests = (directory: Directory, row: Listed): InvitationRow => ({
+  ...row,
+  guests: guestRowsOf(directory.guests, row.invitationId)
+    .filter((guest) => guest.removedSeq === null)
+    .map((guest) => guest.guest.name),
+});
+
 export const MemoryInvitationDirectoryStore = Layer.effect(
   InvitationDirectoryStore,
   Effect.gen(function* () {
-    const rows = yield* Ref.make(new Map<string, InvitationRow>());
+    const directory = yield* Ref.make<Directory>({ rows: new Map(), guests: new Map() });
     return {
       put: (batch) =>
-        Ref.update(rows, (current) => {
-          const next = new Map(current);
-          for (const row of batch) {
-            const createdAt = current.get(row.invitationId)?.createdAt ?? row.createdAt;
-            next.set(row.invitationId, { ...row, createdAt });
+        Ref.update(directory, (current) => {
+          const rows = new Map(current.rows);
+          let guests = current.guests;
+          for (const { seq, guests: created, ...row } of batch) {
+            const createdAt = current.rows.get(row.invitationId)?.createdAt ?? row.createdAt;
+            rows.set(row.invitationId, { ...row, createdAt });
+            guests = applyGuestChanges(guests, joinedAtCreation(row.invitationId, seq, created));
           }
-          return next;
+          return { rows, guests };
         }),
       setLink: (invitationId, link) =>
-        Ref.update(rows, (current) => {
-          const row = current.get(invitationId);
+        Ref.update(directory, (current) => {
+          const row = current.rows.get(invitationId);
           if (row === undefined) return current;
-          return new Map(current).set(invitationId, { ...row, link });
+          return { ...current, rows: new Map(current.rows).set(invitationId, { ...row, link }) };
         }),
-      list: Ref.get(rows).pipe(
+      changeGuests: (changes) =>
+        Ref.update(directory, (current) => ({ ...current, guests: applyGuestChanges(current.guests, changes) })),
+      list: Ref.get(directory).pipe(
         Effect.map((current) =>
-          [...current.values()].sort(
-            (a, b) => b.createdAt.epochMilliseconds - a.createdAt.epochMilliseconds,
-          ),
+          [...current.rows.values()]
+            .sort((a, b) => b.createdAt.epochMilliseconds - a.createdAt.epochMilliseconds)
+            .map((row) => withGuests(current, row)),
         ),
       ),
       findByCode: (code) =>
-        Ref.get(rows).pipe(
-          Effect.map((current) => Option.fromNullishOr([...current.values()].find((row) => row.link._tag === "Active" && row.link.code === code))),
+        Ref.get(directory).pipe(
+          Effect.map((current) =>
+            Option.fromNullishOr([...current.rows.values()].find((row) => row.link._tag === "Active" && row.link.code === code)).pipe(
+              Option.map((row) => withGuests(current, row)),
+            ),
+          ),
         ),
     };
   }),
