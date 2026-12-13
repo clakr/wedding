@@ -16,6 +16,7 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 
 ### 2026-12-13 (#8 Plus-one slots and editing Guests)
 
+Process:
 - **`/how` only once the ticket is settled (user's rule; supersedes the timing in the 2026-12-10 ticket flow).** The order is: build, review, `/no-comments`, commit, settle every open point with the user, then `/how`, then push and deploy with the user's go-ahead. The assistant ran `/how` for #7 and #8 while points were still open, and asked whether the session was settled only after it.
 
 The user picked each of these from options the assistant put to them before work started:
