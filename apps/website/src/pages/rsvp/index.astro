@@ -4,17 +4,15 @@ import RsvpForm from "../../components/rsvp-form.astro";
 import { type GuestView, visitFromCookie } from "../../lib/guest-visit.ts";
 import { clearInvitationCookie } from "../../lib/invitation-cookie.ts";
 import { flagRsvpSaved, takeRsvpSaved } from "../../lib/rsvp-saved-cookie.ts";
+import { loadRsvpSheet, rsvpIsOpen, submitRsvp } from "../../lib/rsvp.ts";
 import {
-  initialValues,
   formError,
-  loadRsvpSheet,
+  initialValues,
   noErrors,
   readRsvpForm,
-  rsvpIsOpen,
-  submitRsvp,
   type RsvpFormErrors,
   type RsvpFormValues,
-} from "../../lib/rsvp.ts";
+} from "../../lib/rsvp-form.ts";
 
 const visit = await visitFromCookie(Astro, loadRsvpSheet);
 let view: GuestView =
@@ -24,11 +22,15 @@ let view: GuestView =
 let open = rsvpIsOpen();
 let values: RsvpFormValues | undefined = visit._tag === "Opened" ? initialValues(visit.value) : undefined;
 let errors: RsvpFormErrors = noErrors;
+const guestsChanged = "The Guests on your Invitation changed. Please answer again.";
 
 if (visit._tag === "Opened" && Astro.request.method === "POST" && open) {
   const form = readRsvpForm(await Astro.request.formData(), visit.value);
   values = form.values;
-  if (form._tag === "Invalid") {
+  if (form._tag === "Stale") {
+    Astro.response.status = 409;
+    errors = formError(guestsChanged);
+  } else if (form._tag === "Invalid") {
     Astro.response.status = 400;
     errors = form.errors;
   } else {
@@ -56,7 +58,7 @@ if (visit._tag === "Opened" && Astro.request.method === "POST" && open) {
       case "GuestsMismatch":
         Astro.response.status = 409;
         values = initialValues(visit.value);
-        errors = formError("The Guests on your Invitation changed. Please answer again.");
+        errors = formError(guestsChanged);
         break;
       case "Unavailable":
         Astro.response.status = 503;

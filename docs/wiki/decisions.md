@@ -16,6 +16,8 @@ Dated decisions and leanings from the user. Newer entries can supersede older on
 
 ### 2026-12-13 (#8 Plus-one slots and editing Guests)
 
+- **`/how` only once the ticket is settled (user's rule; supersedes the timing in the 2026-12-10 ticket flow).** The order is: build, review, `/no-comments`, commit, settle every open point with the user, then `/how`, then push and deploy with the user's go-ahead. The assistant ran `/how` for #7 and #8 while points were still open, and asked whether the session was settled only after it.
+
 The user picked each of these from options the assistant put to them before work started:
 - **Slots belong to the Invitation,** as the glossary says. The form shows them as "Plus-one", and anyone on the link can name one. They aren't tied to a Guest.
 - **Removing a Guest (the ticket's default, now confirmed):** the Guest leaves the Invitation, the headcounts and the form, and their past RSVPs stay in admin history. Their Votes will be deleted once Votes exist (#9/#10).
@@ -25,7 +27,7 @@ The user picked each of these from options the assistant put to them before work
 - **Headcounts:** attending, declined and no RSVP yet count only Guests. A separate card shows open Plus-one slots.
 - **Admin:** a new `/invitations/$invitationId` page, opened from the Invitations table's row actions. It lists Guests and slots with the controls to edit them; removals ask for confirmation.
 
-Not yet put to the user (assistant's and subagent's judgment calls):
+Judgment calls by the assistant and subagent, accepted by the user after the `/how`:
 - Removing an Invitation's last Guest is refused (`LastGuestOnInvitation`, 409).
 - Guests name and rename plus-ones through `SubmitRsvp`, so the deadline applies and the history keeps it. A new name needs an answer. More names than open slots is refused with `RsvpGuestsMismatch` (409).
 - New rejections: `InvitationFull` (409), `NoOpenPlusOneSlot` (409) and `GuestNotFound` (404).
@@ -34,6 +36,7 @@ Not yet put to the user (assistant's and subagent's judgment calls):
 Build notes:
 - **State stored before #8** gets its next Guest number when it's decoded, from its highest Guest id. After that the number is stored and only goes up. Durable Objects store the Invitation as a snapshot, not as replayed events.
 - **Migration 0004** only adds tables and columns, so the server still on the old code keeps working until the deploy reaches it. The old `invitation_directory.guests` column is still written but no longer read; a later migration can drop it once 0004 is in prod.
+- **Stale RSVP forms (user's choice; the problems surfaced in the `/how`):** the form records the Guests, plus-one names and open slots it showed. If those changed before it's posted, it's refused with "The Guests on your Invitation changed. Please answer again" (409) and nothing is sent. A plus-one rename is sent only when the Guest changed the name, so an old page can't undo the couple's rename. The website now has Vitest tests for the form, in a module that doesn't depend on Cloudflare. A page loaded before the deploy will get this 409 once.
 - **Lesson:** even editing a comment in an applied migration changes its checksum, and Alchemy then refuses to deploy (`RewrittenMigrationHistoryError`). This happened in dev only, after `/no-comments` trimmed 0004, and the documented dev reset fixed it.
 
 ### 2026-12-11 (#7 RSVP)
@@ -79,7 +82,7 @@ Build notes:
 ### 2026-12-10 (ticket flow and #6)
 
 - **Ticket flow (user's rules, first written down here):** TDD at the agreed seam, then typecheck, then the two-axis code review (Standards and Spec), then a `/no-comments` pass (Comment Sicko) on the ticket's diff, then commit. Deploying and closing a ticket need the user's go-ahead.
-- **The ticket ends with a `/how` walkthrough, not a summary (user's request).** After implementing, an explore subagent writes an architectural explanation of what the ticket built, and the assistant presents it.
+- **The ticket ends with a `/how` walkthrough, not a summary (user's request; timing superseded on 2026-12-13, see the #8 entry).** After implementing, an explore subagent writes an architectural explanation of what the ticket built, and the assistant presents it.
 - **#6 choices (user's):** the website reaches the server through its own `SERVER` binding and a Guest Api on `/guest/*`, reading the D1 directory. Cancel and Reissue sit in the admin row menu, each behind a confirmation dialog, and Reissue is allowed at any time. "Not you?" is a note with the contact placeholder plus a button that forgets the device.
 - **#6 choices (assistant's judgment calls):**
   - A bad code on `/rsvp/<code>` leaves an existing cookie alone, because it says nothing about the cookie. A dead cookie on `/rsvp` is cleared.

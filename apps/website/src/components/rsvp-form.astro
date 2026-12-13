@@ -2,16 +2,17 @@
 import { GUEST_NAME_MAX_LENGTH } from "@wedding/domain/invitation/guest";
 import { MESSAGE_TO_THE_COUPLE_MAX_LENGTH } from "@wedding/domain/rsvp/rsvp-answer";
 import { CONTACT_PLACEHOLDER } from "../lib/contact.ts";
+import { formatPhilippineTime, rsvpDeadline } from "../lib/rsvp.ts";
 import {
-  formatPhilippineTime,
+  describeShown,
   MESSAGE_FIELD,
   nameField,
-  rsvpDeadline,
+  SHOWN_FIELD,
   slotKey,
   type RsvpFormErrors,
   type RsvpFormValues,
   type RsvpSheet,
-} from "../lib/rsvp.ts";
+} from "../lib/rsvp-form.ts";
 import RsvpAnswerFields from "./rsvp-answer-fields.astro";
 
 interface Props {
@@ -67,6 +68,7 @@ const { sheet, open, saved, values, errors } = Astro.props;
   {
     open ? (
       <form method="post" action="/rsvp">
+        <input type="hidden" name={SHOWN_FIELD} value={describeShown(sheet)} />
         {errors.form !== undefined && <p role="alert">{errors.form}</p>}
         {sheet.guests.map((guest) => {
           const error = errors.answers.get(guest.guestId);
